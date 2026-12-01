@@ -30,7 +30,7 @@ defineEmits<{ close: [] }>();
           leave-to-class="opacity-0 scale-95 translate-y-4"
         >
           <div
-            class="relative bg-surface border border-line-subtle rounded-xl shadow-2xl w-full max-w-4xl max-h-[84vh] mx-4"
+            class="relative bg-surface border border-line-subtle rounded-xl shadow-2xl w-full max-w-4xl max-h-[calc(92dvh-1rem)] mx-4"
             :class="panelClass"
           >
             <div class="sticky top-0 z-10 bg-surface/95 backdrop-blur-sm border-b border-line-subtle px-6 py-4 flex items-center justify-between">
