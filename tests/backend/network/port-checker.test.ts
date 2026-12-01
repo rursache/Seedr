@@ -20,7 +20,7 @@ function jsonResponse(data: unknown, ok = true, status = 200) {
 
 async function runWithTimers(ip: string, port: number) {
   const promise = checkPortReachable(ip, port);
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 12; i++) {
     await vi.advanceTimersByTimeAsync(3500);
   }
   return promise;
@@ -73,25 +73,51 @@ describe('checkPortReachable', () => {
     expect(result.nodes[0].error).toBe('Connection timed out');
   });
 
-  it('should handle null (pending) node results after max polls', async () => {
+  it('reports a check that never came back as an error, not as a closed port', async () => {
+    mockFetch.mockReturnValueOnce(
+      jsonResponse({ ok: 1, request_id: 'abc123', nodes: { 'us1.node': ['US', 'US East'] } })
+    );
+    mockFetch.mockReturnValue(jsonResponse({ 'us1.node': null }));
+
+    const assertion = expect(checkPortReachable('1.2.3.4', 51413)).rejects.toThrow('Check timed out');
+    for (let i = 0; i < 12; i++) await vi.advanceTimersByTimeAsync(3500);
+    await assertion;
+    expect(mockFetch).toHaveBeenCalledTimes(11);
+  });
+
+  it('waits past 12 seconds for slow nodes', async () => {
+    mockFetch.mockReturnValueOnce(
+      jsonResponse({ ok: 1, request_id: 'abc123', nodes: { 'us1.node': ['US', 'US East'] } })
+    );
+    for (let i = 0; i < 5; i++) mockFetch.mockReturnValueOnce(jsonResponse({ 'us1.node': null }));
+    mockFetch.mockReturnValueOnce(jsonResponse({ 'us1.node': [{ time: 0.2, address: '1.2.3.4' }] }));
+
+    const result = await runWithTimers('1.2.3.4', 51413);
+    expect(result.reachable).toBe(true);
+  });
+
+  it('stops polling once one node reaches the port and labels the rest as unanswered', async () => {
     mockFetch.mockReturnValueOnce(
       jsonResponse({
         ok: 1,
         request_id: 'abc123',
-        nodes: {
-          'us1.node': ['US', 'US East'],
-        },
+        nodes: { 'us1.node': ['US', 'US East'], 'eu1.node': ['DE', 'EU West'] },
       })
     );
     mockFetch.mockReturnValue(
-      jsonResponse({
-        'us1.node': null,
-      })
+      jsonResponse({ 'us1.node': [{ time: 0.05, address: '1.2.3.4' }], 'eu1.node': null })
     );
 
     const result = await runWithTimers('1.2.3.4', 51413);
-    expect(result.reachable).toBe(false);
-    expect(result.nodes[0].error).toBe('Timeout (no response)');
+    expect(result.reachable).toBe(true);
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+    expect(result.nodes.find((n) => n.location === 'EU West')?.error).toBe('No answer from this node');
+  });
+
+  it('explains a check-host.net rate limit instead of a generic failure', async () => {
+    vi.useRealTimers();
+    mockFetch.mockReturnValueOnce(jsonResponse({ error: 'limit_exceeded' }));
+    await expect(checkPortReachable('1.2.3.4', 51413)).rejects.toThrow('Rate limited');
   });
 
   it('should throw on non-OK start response', async () => {

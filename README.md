@@ -84,6 +84,15 @@ The backend runs on port `8080` with hot reload. The Vite frontend dev server pr
 
 The BitTorrent port (default `49152`) is the port that trackers and peers use to verify your client is reachable. This is the port you need to forward on your router/firewall, not the web UI port. The web UI port (`8080`) should stay local and not be exposed to the internet. If you really want to expose the WebUI port as well, make sure to enable auth!
 
+## IPv6
+
+Seedr looks up your public IPv6 address, sends it to trackers when the client profile does (the Transmission profile includes it in announces, like the real client), and the dashboard shows it behind the IPv4 / IPv6 toggle on the External IP card. Docker's default bridge network has no IPv6, so inside a container Seedr only sees IPv4 unless the container can reach the internet over IPv6:
+
+- the simplest option is host networking, which also makes the port mappings unnecessary: replace `network_mode: bridge` and `ports:` in `docker-compose.yml` with `network_mode: host` (Linux hosts only)
+- or keep bridge networking and enable IPv6 for it, by turning on `ipv6` in the Docker daemon config (`/etc/docker/daemon.json`) and giving the compose network `enable_ipv6: true` with an IPv6 subnet
+
+The IPv6 address is resolved when seeding starts and every 90 minutes after that
+
 ## Configuration
 
 All configuration is managed through the web UI Settings panel. Settings are persisted to `data/config.json`.

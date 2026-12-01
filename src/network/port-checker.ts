@@ -5,9 +5,15 @@ const logger = createLogger('port-checker');
 
 const CHECK_HOST_API = 'https://check-host.net';
 const POLL_DELAY = 3000;
-const MAX_POLLS = 4;
+const MAX_POLLS = 10;
 
 export type { PortCheckNode, PortCheckResult };
+
+function isSuccess(result: unknown): boolean {
+  if (!Array.isArray(result) || result.length === 0) return false;
+  const entry = result[0];
+  return typeof entry === 'object' && entry !== null && 'time' in entry && !('error' in entry);
+}
 
 export async function checkPortReachable(ip: string, port: number): Promise<PortCheckResult> {
   const host = `${ip}:${port}`;
@@ -21,18 +27,25 @@ export async function checkPortReachable(ip: string, port: number): Promise<Port
   }
 
   const startData = await startRes.json() as {
-    ok: number;
-    request_id: string;
-    nodes: Record<string, [string, string]>;
+    ok?: number;
+    error?: string;
+    request_id?: string;
+    nodes?: Record<string, [string, string]>;
   };
 
+  if (startData.error === 'limit_exceeded') {
+    throw new Error('Rate limited, retry in a minute');
+  }
+  if (startData.error) {
+    throw new Error(`check-host.net refused the check: ${startData.error}`);
+  }
   if (!startData.ok || !startData.request_id) {
     throw new Error('Failed to start port check');
   }
 
   const requestId = startData.request_id;
   const nodeLocations = new Map<string, string>();
-  for (const [nodeId, info] of Object.entries(startData.nodes)) {
+  for (const [nodeId, info] of Object.entries(startData.nodes ?? {})) {
     nodeLocations.set(nodeId, (info as string[])[1] || nodeId);
   }
 
@@ -51,8 +64,12 @@ export async function checkPortReachable(ip: string, port: number): Promise<Port
 
     resultData = await resultRes.json() as Record<string, any>;
 
-    const allDone = Object.values(resultData).every((v) => v !== null);
-    if (allDone) break;
+    const answers = Object.values(resultData);
+    if (answers.every((v) => v !== null) || answers.some(isSuccess)) break;
+  }
+
+  if (Object.values(resultData).every((v) => v === null)) {
+    throw new Error('Check timed out, retry');
   }
 
   const nodes: PortCheckNode[] = [];
@@ -62,7 +79,7 @@ export async function checkPortReachable(ip: string, port: number): Promise<Port
     const location = nodeLocations.get(nodeId) || nodeId;
 
     if (result === null) {
-      nodes.push({ location, success: false, error: 'Timeout (no response)' });
+      nodes.push({ location, success: false, error: 'No answer from this node' });
       continue;
     }
 
