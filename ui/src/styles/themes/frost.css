@@ -1,0 +1,99 @@
+:root[data-theme='frost'][data-color-style='dark'] {
+  --color-surface: oklch(21% 0.022 232);
+  --color-surface-raised: oklch(27% 0.025 232);
+  --color-surface-input: oklch(33% 0.026 232);
+  --color-surface-hover: oklch(41% 0.027 232);
+
+  --color-line-subtle: oklch(33% 0.026 232);
+  --color-line: oklch(41% 0.027 232);
+  --color-line-strong: oklch(49% 0.029 232);
+
+  --color-content: oklch(97% 0.007 232);
+  --color-content-body: oklch(94% 0.012 232);
+  --color-content-strong: oklch(88% 0.017 232);
+  --color-content-secondary: oklch(76% 0.02 232);
+  --color-content-muted: oklch(64% 0.022 232);
+  --color-content-faint: oklch(53% 0.023 232);
+  --color-content-ghost: oklch(45% 0.023 232);
+
+  --color-primary: oklch(55% 0.15 150);
+  --color-primary-strong: oklch(63% 0.16 150);
+  --color-primary-accent: oklch(76% 0.128 150);
+  --color-primary-bright: oklch(84% 0.096 150);
+  --color-primary-brightest: oklch(90% 0.064 150);
+  --color-primary-soft: oklch(35% 0.088 150);
+  --color-primary-soft-line: oklch(42% 0.112 150);
+
+  --color-danger: oklch(57% 0.21 20);
+  --color-danger-strong: oklch(64% 0.2 20);
+  --color-danger-accent: oklch(72% 0.16 20);
+  --color-danger-bright: oklch(82% 0.1 20);
+  --color-danger-brightest: oklch(89% 0.055 20);
+  --color-danger-soft: oklch(38% 0.12 20);
+  --color-danger-soft-line: oklch(45% 0.15 20);
+
+  --color-warning-accent: oklch(82% 0.124 60);
+  --color-warning-soft: oklch(41% 0.096 60);
+  --color-warning-soft-line: oklch(47% 0.11 60);
+
+  --color-waiting: oklch(70% 0.14 95);
+  --color-waiting-accent: oklch(87% 0.16 95);
+  --color-waiting-soft: oklch(42% 0.086 95);
+  --color-waiting-soft-line: oklch(48% 0.098 95);
+
+  --color-info: oklch(58% 0.102 215);
+  --color-info-strong: oklch(66% 0.116 215);
+  --color-info-accent: oklch(78% 0.13 215);
+  --color-info-soft: oklch(38% 0.066 215);
+  --color-info-soft-line: oklch(45% 0.078 215);
+}
+
+:root[data-theme='frost'][data-color-style='light'] {
+  --color-surface: oklch(99% 0.003 232);
+  --color-surface-raised: oklch(97.5% 0.006 232);
+  --color-surface-input: oklch(95.5% 0.009 232);
+  --color-surface-hover: oklch(91% 0.012 232);
+
+  --color-line-subtle: oklch(92% 0.011 232);
+  --color-line: oklch(86.5% 0.014 232);
+  --color-line-strong: oklch(70% 0.023 232);
+
+  --color-content: oklch(20% 0.035 232);
+  --color-content-body: oklch(26% 0.039 232);
+  --color-content-strong: oklch(32% 0.039 232);
+  --color-content-secondary: oklch(46% 0.035 232);
+  --color-content-muted: oklch(56% 0.033 232);
+  --color-content-faint: oklch(70% 0.028 232);
+  --color-content-ghost: oklch(86% 0.018 232);
+
+  --color-primary: oklch(52% 0.142 150);
+  --color-primary-strong: oklch(45% 0.124 150);
+  --color-primary-accent: oklch(45% 0.124 150);
+  --color-primary-bright: oklch(39% 0.106 150);
+  --color-primary-brightest: oklch(33% 0.09 150);
+  --color-primary-soft: oklch(95% 0.032 150);
+  --color-primary-soft-line: oklch(80% 0.104 150);
+
+  --color-danger: oklch(55% 0.21 20);
+  --color-danger-strong: oklch(48% 0.19 20);
+  --color-danger-accent: oklch(48% 0.19 20);
+  --color-danger-bright: oklch(42% 0.16 20);
+  --color-danger-brightest: oklch(36% 0.13 20);
+  --color-danger-soft: oklch(94% 0.03 20);
+  --color-danger-soft-line: oklch(79% 0.12 20);
+
+  --color-warning-accent: oklch(52% 0.122 60);
+  --color-warning-soft: oklch(96% 0.024 60);
+  --color-warning-soft-line: oklch(82% 0.124 60);
+
+  --color-waiting: oklch(53% 0.108 95);
+  --color-waiting-accent: oklch(53% 0.108 95);
+  --color-waiting-soft: oklch(96.5% 0.055 95);
+  --color-waiting-soft-line: oklch(84% 0.14 95);
+
+  --color-info: oklch(50% 0.088 215);
+  --color-info-strong: oklch(44% 0.076 215);
+  --color-info-accent: oklch(44% 0.076 215);
+  --color-info-soft: oklch(94% 0.035 215);
+  --color-info-soft-line: oklch(78% 0.11 215);
+}

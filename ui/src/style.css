@@ -3,5 +3,12 @@
 @import "./styles/tokens.css";
 
 @import "./styles/themes/midnight.css";
+@import "./styles/themes/graphite.css";
+@import "./styles/themes/frost.css";
+@import "./styles/themes/ocean.css";
+@import "./styles/themes/forest.css";
+@import "./styles/themes/dune.css";
 @import "./styles/themes/ember.css";
+@import "./styles/themes/rose.css";
 @import "./styles/themes/amethyst.css";
+@import "./styles/themes/neon.css";

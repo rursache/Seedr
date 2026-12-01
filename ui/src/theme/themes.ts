@@ -5,8 +5,15 @@ export interface ThemeOption {
 
 export const THEMES: ThemeOption[] = [
   { id: 'midnight', label: 'Midnight' },
+  { id: 'graphite', label: 'Graphite' },
+  { id: 'frost', label: 'Frost' },
+  { id: 'ocean', label: 'Ocean' },
+  { id: 'forest', label: 'Forest' },
+  { id: 'dune', label: 'Dune' },
   { id: 'ember', label: 'Ember' },
+  { id: 'rose', label: 'Rose' },
   { id: 'amethyst', label: 'Amethyst' },
+  { id: 'neon', label: 'Neon' },
 ];
 
 export const DEFAULT_THEME = 'midnight';

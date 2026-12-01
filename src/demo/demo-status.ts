@@ -58,7 +58,7 @@ export function getDemoStatus(): SeedrStatus {
   cachedStatus = {
     running: true,
     externalIp: '203.0.113.42',
-    externalIpv6: null,
+    externalIpv6: '2001:db8:85a3::8a2e:370:7334',
     port: 51413,
     client: 'qbittorrent-5.1.0',
     globalUploadRate: 500,

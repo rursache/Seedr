@@ -4,7 +4,7 @@ Every colour in the UI goes through a semantic token, so a theme is just a set o
 
 Two settings decide what renders, independent of each other
 
-- Theme picks the palette (`midnight`, `ember`, `amethyst`)
+- Theme picks the palette, one of the ten registered in `src/theme/themes.ts`
 - Color Style picks whether that palette renders light or dark, or follows the OS with `auto`
 
 `theme/useTheme.ts` writes both onto the root element as `data-theme` and `data-color-style`, resolving `auto` to `dark` or `light` first, so the CSS never reasons about `auto` and exactly one block per theme matches at a time
@@ -59,7 +59,7 @@ A theme that is not the default is written as two complete blocks, one per colou
 
 - Qualifying both attributes scores 0,3,0 and beats midnight's light block (0,2,0) on specificity, while a bare `:root[data-theme='<id>']` would tie with it and let import order decide, leaking dark values into light mode
 - Both blocks are complete: every token a theme changes in dark is restated in light, so one file tells you what a colour actually is and a dark surface never ends up under light text
-- `--color-on-accent` and `--color-scrim` may be left alone since white on a saturated fill and a black backdrop at 60% work in either colour style, but a theme with pale accent fills should override `--color-on-accent`
+- `--color-on-accent` and `--color-scrim` may be left alone since white on a saturated fill and a black backdrop at 80% work in either colour style, but a theme with pale accent fills should override `--color-on-accent`
 - Midnight goes first in `style.css` because it declares the tokens the others override, and beyond that import order does not decide which theme wins
 
 ## Adding a theme
@@ -69,6 +69,8 @@ A theme that is not the default is written as two complete blocks, one per colou
 3. Add `{ id, label }` to `THEMES` in `src/theme/themes.ts`
 
 Nothing else needs touching: the backend stores whatever id is selected without knowing the list, and `resolveTheme` falls back to the default for an id this build does not ship, so a theme from a newer build or a hand edited config still loads
+
+`tests/ui/theme/contrast.test.ts` then checks every theme in both colour styles against minimum WCAG contrast ratios: 7:1 for body text, 4.5:1 for secondary text and accent text on panels, 3.5:1 for badge text on its soft background, 3:1 for muted text and for white on solid accent fills
 
 `tests/ui/theme/themes.test.ts` fails when the three fall out of sync, for example a registered theme without a file, a file that is not imported or not registered, a missing dark or light block, tokens set in only one colour style, tokens absent from `@theme`, an unqualified block, or a block that skips the surface and content ramps
 
@@ -93,3 +95,40 @@ Amethyst, violet and moody
 - Primary becomes violet instead of green, held at about 305 so a soft primary badge still separates from the violet panel behind it
 - Danger stays red, the semantic that has to survive
 - Info moves to cyan so completed and seeding never look like the same state
+
+## The generated themes
+
+Graphite, Frost, Ocean, Forest, Dune, Rose and Neon share one shape, taken from Amethyst: the same lightness ramp for surfaces, lines, text and every accent step, with each theme choosing its own hues and how much chroma the surfaces and text carry. Colours are kept inside sRGB by lowering chroma rather than letting the browser clip them, which is why some accents (cyan and teal at mid lightness) are less saturated than their neighbours
+
+Graphite, neutral
+
+- Surfaces carry almost no chroma (0.004), so the accents are the only colour on screen
+- Primary is blue and info moves to violet so the two roles stay apart
+
+Frost, soft and low glare
+
+- The dark surfaces are lifted (21% to 41% lightness instead of 15% to 38%) and the text is slightly dimmer, trading some contrast for a calmer page; every pair still clears WCAG AA and body text stays above 13:1
+- Primary is a muted green and info an icy cyan
+
+Ocean, deep navy
+
+- Surfaces sit at hue 238 with the most chroma of the cool themes, primary is aqua at 182 and info moves to indigo at 275 so completed never looks like seeding
+
+Forest, green
+
+- Surfaces lean green (155) and text is pulled toward moss (120) so the page does not read as tinted grey
+- Primary is a brighter green at 138, separated from the surfaces by chroma rather than hue, and info is sky blue
+
+Dune, sand
+
+- Warm sand surfaces (82) with text pulled a little warmer, a sage primary (155, lower chroma) so it does not collide with Ocean's aqua, and indigo info
+
+Rose, plum and rose
+
+- Primary is rose at 345, which puts it close to a classic red, so danger moves to vermilion (38) to keep errors and seeding about 50 degrees apart and visibly different in both colour styles
+- In dark mode primary-accent and danger-strong are lifted a step so they clear the same floors as the other themes
+
+Neon, electric night
+
+- The most saturated surfaces of any theme (0.07 at hue 282), a cyan primary and magenta info pushed to the gamut edge
+
