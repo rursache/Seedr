@@ -1,3 +1,5 @@
+export const NO_VALUE = '\u2014';
+
 export function formatBytes(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes < 0) return '0 B';
   if (bytes === 0) return '0 B';
@@ -8,17 +10,14 @@ export function formatBytes(bytes: number): string {
 }
 
 export function formatSpeed(bytesPerSec: number): string {
-  if (!Number.isFinite(bytesPerSec) || bytesPerSec <= 0) return '—';
+  if (!Number.isFinite(bytesPerSec) || bytesPerSec <= 0) return NO_VALUE;
   return formatBytes(bytesPerSec) + '/s';
 }
 
-export function formatUptime(ms: number): string {
-  if (!ms || ms <= 0) return '0m';
-  const seconds = Math.floor(ms / 1000);
-  const h = Math.floor(seconds / 3600);
-  const m = Math.floor((seconds % 3600) / 60);
-  const s = seconds % 60;
-  if (h > 0) return `${h}h ${m}m ${s}s`;
-  if (m > 0) return `${m}m ${s}s`;
-  return `${s}s`;
+export function formatTime(ts: number): string {
+  const d = new Date(ts);
+  const today = new Date();
+  const sameDay = d.toDateString() === today.toDateString();
+  const time = d.toLocaleTimeString(undefined, { hour12: false });
+  return sameDay ? time : `${d.toLocaleDateString(undefined, { day: '2-digit', month: 'short' })} ${time}`;
 }

@@ -64,7 +64,7 @@ npm run build && npm start -- --demo
 
 ### Local development
 
-Requires Node.js 24+.
+Requires Node.js 26+.
 
 ```bash
 # Install dependencies
@@ -141,7 +141,7 @@ The web UI and API have **no authentication by default** - this is intentional s
 To enable optional Basic Auth, set both `USERNAME` and `PASSWORD`:
 
 ```bash
-# Docker Compose - uncomment the environment section in docker-compose.yml
+# Docker Compose - add to the environment section in docker-compose.yml
 environment:
   USERNAME: admin
   PASSWORD: changeme
@@ -163,7 +163,7 @@ Seedr ships with several `.client` profile files that define how it emulates a s
 
 Profiles are stored in the `data/clients/` directory and can be selected from the Settings panel. You can also add custom profiles by placing `.client` files in that directory.
 
-On every start, the profiles bundled with the release are copied into `data/clients/`, so profiles added or corrected in an update reach existing installs. A bundled profile overwrites the copy on disk if it differs. Profiles the release does not ship are never touched, so custom ones are safe — but give a custom profile its own filename rather than editing a bundled one, or your changes will be replaced on the next start.
+On every start, the profiles bundled with the release are copied into `data/clients/`, so profiles added or corrected in an update reach existing installs. A bundled profile overwrites the copy on disk if it differs. Profiles the release does not ship are never touched, so custom ones are safe, but give a custom profile its own filename rather than editing a bundled one, or your changes will be replaced on the next start.
 
 ## Themes
 
@@ -181,19 +181,20 @@ Each theme is one file, so adding a theme does not grow a shared stylesheet:
 
 ```
 ui/src/style.css                    entry, imports only
-ui/src/styles/tokens.css            token vocabulary and the rules a theme follows
+ui/src/styles/tokens.css            color-scheme per colour style
 ui/src/styles/themes/midnight.css   the default, and the base the others override
 ui/src/styles/themes/ember.css
 ui/src/styles/themes/amethyst.css
+ui/src/theme/themes.ts              registry the Settings dropdowns read from
 ```
 
 To add one:
 
 1. add `ui/src/styles/themes/<id>.css` with two blocks, one per colour style: `:root[data-theme="<id>"][data-color-style="dark"]` and the same with `light`
 2. import it from `ui/src/style.css`
-3. register it in `ui/src/themes.ts`
+3. register it in `ui/src/theme/themes.ts`
 
-Name both attributes in the selector. A bare `:root[data-theme="<id>"]` has the same specificity as the shared light palette, so import order would decide which one wins and a theme's dark values could leak into light mode. `tests/ui-themes.test.ts` fails if a theme is registered without a file, is not imported, is named inconsistently, misses a colour style, or overrides a token that does not exist.
+Name both attributes in the selector. A bare `:root[data-theme="<id>"]` has the same specificity as the shared light palette, so import order would decide which one wins and a theme's dark values could leak into light mode. `tests/ui/theme/themes.test.ts` fails if a theme is registered without a file, is not imported, is named inconsistently, misses a colour style, or overrides a token that does not exist. The full token reference and the reasoning behind each palette live in [ui/THEMING.md](ui/THEMING.md).
 
 Theme and Color Style are both in the Settings panel and are stored in `config.json`. Changing either applies immediately, before saving, and reverts if the panel is closed without saving. A change saved in one browser reaches any other open browser straight away.
 
@@ -214,7 +215,7 @@ Color Style is separate from the theme: the theme picks the palette, Color Style
 | `POST` | `/api/control/stop` | Stop seeding |
 | `GET` | `/api/control/status` | Get engine status |
 | `POST` | `/api/control/port-check` | Check port reachability |
-
+| `GET` | `/api/version` | Build version, commit and date |
 | `GET` | `/api/events` | Recent event log entries (`?limit=` to change the page size) |
 | `DELETE` | `/api/events` | Clear the event log |
 | `DELETE` | `/api/events/:id` | Dismiss a single entry |
@@ -225,14 +226,20 @@ Real-time updates are available via Socket.IO on the same port.
 
 The terminal icon in the header opens the event log: announces, torrents appearing and disappearing, and the engine starting and stopping. Entries can be filtered to problems or activity, dismissed individually, or cleared all at once.
 
-History is kept in `data/events.db`, a SQLite database using Node's built-in driver, so it survives restarts without adding a dependency. It is designed for a process that runs for months: rows are appended rather than rewriting a file, only the page being displayed is held in memory, and growth is bounded from three directions — every recorded string is clamped, rows are capped at 5000, and anything older than 30 days is dropped.
+History is kept in `data/events.db`, a SQLite database using Node's built-in driver, so it survives restarts without adding a dependency. It is designed for a process that runs for months: rows are appended rather than rewriting a file, only the page being displayed is held in memory, and growth is bounded from three directions: every recorded string is clamped, rows are capped at 5000, and anything older than 30 days is dropped.
 
-## Tests
+## Development
+
+The project layout, how the engine works and the conventions to follow are documented in [AGENTS.md](AGENTS.md), which is also what coding agents read
 
 ```bash
-npm test              # Run once
-npm run test:watch    # Watch mode
+npm test              # backend and UI tests
+npm run test:watch    # watch mode
+npm run typecheck     # backend and tests
+npm run typecheck:ui  # Vue components
 ```
+
+Tests live in `tests/`, mirroring the source tree: `tests/backend/` follows `src/` and `tests/ui/` follows `ui/src/`
 
 ## License
 

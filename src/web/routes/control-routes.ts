@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify';
-import type { SeedManager } from '../../core/seed-manager.js';
+import type { SeedManager } from '../../engine/seed-manager.js';
 
 export function registerControlRoutes(server: FastifyInstance, seedManager: SeedManager): void {
   server.post('/api/control/start', async () => {

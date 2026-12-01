@@ -6,20 +6,27 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "typecheck": "tsc --runExternalCode --noEmit"
   },
   "dependencies": {
-    "@vue/devtools-api": "^8.1.5",
-    "pinia": "^4.0.2",
-    "socket.io-client": "^4.8.1",
-    "vue": "^3.5.13"
+    "@vue/devtools-api": "^8.2.1",
+    "pinia": "^4.1.0",
+    "socket.io-client": "^4.8.4",
+    "vue": "^3.5.46"
   },
   "devDependencies": {
-    "@tailwindcss/vite": "^4.3.3",
-    "@vitejs/plugin-vue": "^6.0.8",
-    "tailwindcss": "^4.3.3",
-    "typescript": "^6.0.3",
-    "vite": "^8.1.5",
-    "vue-tsc": "^3.3.8"
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-vue": "^6.1.0",
+    "@vue/content-mapper": "4.0.0-alpha.6",
+    "tailwindcss": "^4.3.5",
+    "typescript": "7.1.0-beta",
+    "vite": "^8.4.0"
+  },
+  "overrides": {
+    "typescript": "$typescript"
+  },
+  "engines": {
+    "node": ">=26"
   }
 }

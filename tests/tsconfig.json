@@ -1,0 +1,45 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "types": [
+      "node"
+    ],
+    "paths": {
+      "@src/*": [
+        "../src/*"
+      ],
+      "@ui/*": [
+        "../ui/src/*"
+      ],
+      "@/*": [
+        "../ui/src/*"
+      ],
+      "@tests/*": [
+        "./*"
+      ],
+      "vue": [
+        "../ui/node_modules/vue"
+      ],
+      "pinia": [
+        "../ui/node_modules/pinia"
+      ]
+    }
+  },
+  "include": [
+    "./**/*.ts",
+    "../src/types/*.d.ts"
+  ]
+}

@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify';
-import type { SeedManager } from '../../core/seed-manager.js';
+import type { SeedManager } from '../../engine/seed-manager.js';
 
 export function registerEventRoutes(server: FastifyInstance, seedManager: SeedManager): void {
   server.get<{ Querystring: { limit?: string } }>('/api/events', async (request) => {

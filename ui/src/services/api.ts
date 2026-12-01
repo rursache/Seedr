@@ -1,6 +1,5 @@
-import type { AppConfig, SeedrEvent, SeedrState, TorrentInfo, VersionInfo } from '../types';
+import type { AppConfig, SeedrEvent, SeedrState, TorrentInfo, VersionInfo } from '@/types';
 
-/** Every call throws on a non-2xx response; callers decide how to react. */
 async function getJson<T>(url: string): Promise<T> {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -29,10 +28,16 @@ export const getStatus = () => getJson<SeedrState>('/api/control/status');
 export const getTorrents = () => getJson<TorrentInfo[]>('/api/torrents');
 export const getVersion = () => getJson<VersionInfo>('/api/version');
 
-export async function postTorrent(file: File): Promise<{ success?: boolean; error?: string }> {
+export interface UploadResult {
+  success?: boolean;
+  error?: string;
+}
+
+export async function postTorrent(file: File): Promise<UploadResult> {
   const formData = new FormData();
   formData.append('file', file);
   const res = await fetch('/api/torrents', { method: 'POST', body: formData });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();
 }
 

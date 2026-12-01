@@ -1,8 +1,8 @@
 import type { FastifyInstance } from 'fastify';
 import { writeFileSync, unlinkSync } from 'node:fs';
 import { resolve, basename } from 'node:path';
-import { TORRENTS_DIR } from '../../config/config.js';
-import type { SeedManager } from '../../core/seed-manager.js';
+import { TORRENTS_DIR } from '../../config/paths.js';
+import type { SeedManager } from '../../engine/seed-manager.js';
 
 const INFO_HASH_RE = /^[0-9a-f]{40}$/i;
 
@@ -23,7 +23,7 @@ export function registerTorrentRoutes(server: FastifyInstance, seedManager: Seed
     }
 
     const buffer = await data.toBuffer();
-    const safeFilename = basename(data.filename); // Strip any path components
+    const safeFilename = basename(data.filename);
 
     if (!safeFilename.endsWith('.torrent')) {
       return reply.status(400).send({ error: 'File must be a .torrent' });
@@ -38,8 +38,7 @@ export function registerTorrentRoutes(server: FastifyInstance, seedManager: Seed
 
     const added = seedManager.addTorrent(filePath);
     if (!added) {
-      // Clean up invalid/duplicate file from disk
-      try { unlinkSync(filePath); } catch { /* ignore */ }
+      try { unlinkSync(filePath); } catch {}
       return reply.status(409).send({ error: 'Torrent already loaded or invalid' });
     }
 
@@ -60,9 +59,6 @@ export function registerTorrentRoutes(server: FastifyInstance, seedManager: Seed
         return reply.status(404).send({ error: 'Torrent not found' });
       }
 
-      // Deletes the .torrent as well. Leaving it behind would only unload the
-      // torrent until the next restart rescanned the directory and loaded it
-      // again, which reads as the removal having been ignored.
       try {
         await seedManager.removeTorrent(infoHash, true);
       } catch {

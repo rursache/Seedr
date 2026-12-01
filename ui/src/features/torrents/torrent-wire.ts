@@ -1,0 +1,22 @@
+import type { TorrentInfo, TorrentStatusWire } from '@/types';
+
+export function fromWire(t: TorrentStatusWire, index: number): TorrentInfo {
+  return {
+    infoHash: t.seedState?.infoHash || t.meta?.infoHash || '',
+    name: t.meta?.name || 'Unknown',
+    fileName: (t.meta?.filePath || '').split('/').pop() || '',
+    size: t.meta?.totalSize || 0,
+    uploaded: t.seedState?.uploaded || 0,
+    reportedUploaded: t.reportedUploaded || 0,
+    seeders: t.seeders || 0,
+    leechers: t.leechers || 0,
+    active: t.active,
+    seeding: t.seeding || false,
+    completed: t.completed || false,
+    lastFailureTransient: t.lastFailureTransient || false,
+    tracker: t.currentTracker || '',
+    uploadRate: t.uploadRate || 0,
+    consecutiveFailures: t.consecutiveFailures || 0,
+    addedIndex: index,
+  };
+}

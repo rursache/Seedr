@@ -1,6 +1,6 @@
-import { SeedManager } from './core/seed-manager.js';
+import { SeedManager } from './engine/seed-manager.js';
 import { startWebServer } from './web/server.js';
-import { createLogger } from './utils/logger.js';
+import { createLogger } from './shared/logger.js';
 
 const logger = createLogger('main');
 
@@ -21,15 +21,12 @@ async function main(): Promise<void> {
   const seedManager = new SeedManager(demoMode);
   await seedManager.init();
 
-  // Start web server
   const { server, io } = await startWebServer(seedManager);
 
-  // Start seeding (skip in demo mode — no real network activity)
   if (!demoMode) {
     await seedManager.start();
   }
 
-  // Graceful shutdown
   const shutdown = async (signal: string) => {
     logger.info({ signal }, 'Shutting down...');
 

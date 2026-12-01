@@ -1,0 +1,103 @@
+import { basename } from 'node:path';
+import type { SeedrStatus, TorrentListItem, TorrentStatusView } from '../types/index.js';
+import { MOCK_TORRENTS, type MockTorrent } from './fixtures.js';
+
+function randomHex(len: number): string {
+  const chars = '0123456789abcdef';
+  let s = '';
+  for (let i = 0; i < len; i++) s += chars[Math.floor(Math.random() * 16)];
+  return s;
+}
+
+function buildTorrentState(mock: MockTorrent, index: number): TorrentStatusView {
+  const infoHash = randomHex(40);
+  return {
+    meta: {
+      infoHash,
+      name: mock.name,
+      totalSize: mock.size,
+      files: [{ path: mock.name, length: mock.size }],
+      trackers: [mock.tracker],
+      pieceLength: 16384,
+      isPrivate: true,
+      filePath: `/data/torrents/${mock.fileName}`,
+    },
+    seedState: {
+      infoHash,
+      uploaded: mock.uploaded,
+      downloaded: mock.size,
+      lastAnnounce: Date.now() - (index * 120_000),
+      announceCount: mock.announceCount,
+    },
+    peerId: Buffer.from(`-qB5140-${randomHex(12)}`).toString('hex'),
+    key: randomHex(8),
+    currentTracker: mock.tracker,
+    trackerIndex: 0,
+    interval: 1800,
+    seeders: mock.seeders,
+    leechers: mock.leechers,
+    consecutiveFailures: mock.consecutiveFailures,
+    announceCount: mock.announceCount,
+    lastEvent: '' as const,
+    active: mock.active,
+    seeding: mock.seeding,
+    completed: mock.completed,
+    lastFailureTransient: mock.lastFailureTransient ?? false,
+    uploadRate: mock.uploadRate,
+    reportedUploaded: mock.reportedUploaded,
+  };
+}
+
+let cachedStatus: SeedrStatus | null = null;
+
+export function getDemoStatus(): SeedrStatus {
+  if (cachedStatus) return cachedStatus;
+
+  const torrents = MOCK_TORRENTS.map((m, i) => buildTorrentState(m, i));
+
+  cachedStatus = {
+    running: true,
+    externalIp: '203.0.113.42',
+    externalIpv6: null,
+    port: 51413,
+    client: 'qbittorrent-5.1.0',
+    globalUploadRate: 500,
+    actualUploadRate: torrents.reduce((sum, t) => sum + t.uploadRate, 0),
+    torrents,
+    uptime: 864_000_000,
+    portCheck: {
+      checking: false,
+      result: {
+        reachable: true,
+        nodes: [
+          { location: 'US East', success: true, time: 42 },
+          { location: 'EU West', success: true, time: 78 },
+        ],
+      },
+      error: null,
+    },
+  };
+
+  return cachedStatus;
+}
+
+export function getDemoTorrentList(): TorrentListItem[] {
+  return getDemoStatus().torrents.map((t, i) => ({
+    infoHash: t.seedState.infoHash,
+    name: t.meta.name,
+    fileName: basename(t.meta.filePath),
+    size: t.meta.totalSize,
+    uploaded: t.seedState.uploaded,
+    reportedUploaded: t.reportedUploaded,
+    seeders: t.seeders,
+    leechers: t.leechers,
+    active: t.active,
+    seeding: t.seeding,
+    completed: t.completed,
+    lastFailureTransient: t.lastFailureTransient,
+    tracker: t.currentTracker,
+    uploadRate: t.uploadRate,
+    consecutiveFailures: t.consecutiveFailures,
+    addedIndex: i,
+  }));
+}

@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify';
-import type { SeedManager } from '../../core/seed-manager.js';
-import { validateConfigUpdate } from '../../config/config.js';
+import type { SeedManager } from '../../engine/seed-manager.js';
+import { validateConfigUpdate } from '../../config/config-store.js';
 
 export function registerConfigRoutes(server: FastifyInstance, seedManager: SeedManager): void {
   server.get('/api/config', async () => {

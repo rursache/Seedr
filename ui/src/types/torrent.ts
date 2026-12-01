@@ -1,0 +1,37 @@
+export interface TorrentInfo {
+  infoHash: string;
+  name: string;
+  fileName: string;
+  size: number;
+  uploaded: number;
+  reportedUploaded: number;
+  seeders: number;
+  leechers: number;
+  active: boolean;
+  seeding: boolean;
+  completed: boolean;
+  lastFailureTransient: boolean;
+  tracker: string;
+  uploadRate?: number;
+  consecutiveFailures: number;
+  addedIndex: number;
+}
+
+export interface TorrentStatusWire {
+  meta?: { infoHash?: string; name?: string; filePath?: string; totalSize?: number };
+  seedState?: { infoHash?: string; uploaded?: number };
+  reportedUploaded?: number;
+  seeders?: number;
+  leechers?: number;
+  active: boolean;
+  seeding?: boolean;
+  completed?: boolean;
+  lastFailureTransient?: boolean;
+  currentTracker?: string;
+  uploadRate?: number;
+  consecutiveFailures?: number;
+}
+
+export type TorrentStatus = 'seeding' | 'error' | 'waiting' | 'completed';
+
+export type TorrentStatusFilter = TorrentStatus | null;
