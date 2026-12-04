@@ -207,7 +207,7 @@ describe('removeTorrent', () => {
     expect(ctx.announceLocks.has(hash)).toBe(false);
     expect(ctx.activatedAt.has(hash)).toBe(false);
     expect(ctx.state.torrents[hash]).toBeUndefined();
-    expect(events).toEqual([['torrent:removed', { infoHash: hash }]]);
+    expect(events).toEqual([['torrent:removed', { infoHash: hash, name: 'torrent-a' }]]);
   });
 
   it('waits for the stopped announce before dropping the torrent', async () => {

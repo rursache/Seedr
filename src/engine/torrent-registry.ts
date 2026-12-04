@@ -96,7 +96,8 @@ export function addTorrent(ctx: SeedContext, filePath: string): boolean {
 export async function removeTorrent(
   ctx: SeedContext,
   infoHash: string,
-  deleteFile = false
+  deleteFile = false,
+  reason?: string
 ): Promise<void> {
   const torrent = ctx.torrents.get(infoHash);
   if (!torrent) return;
@@ -115,7 +116,7 @@ export async function removeTorrent(
   ctx.activatedAt.delete(infoHash);
   delete ctx.state.torrents[infoHash];
 
-  ctx.emit('torrent:removed', { infoHash });
+  ctx.emit('torrent:removed', { infoHash, name: torrent.meta.name, ...(reason && { reason }) });
   logger.info({ name: torrent.meta.name }, 'Torrent removed');
 
   if (wasOccupyingSlot && ctx.config.simultaneousSeed !== -1) {

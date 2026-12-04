@@ -33,6 +33,21 @@ defineProps<{ form: AppConfig; warnings: SettingsWarnings }>();
     <FieldWarning :message="warnings.ratio" />
 
     <div class="grid grid-cols-2 gap-3">
+      <NumberField v-model="form.minSeedTime" label="Min Seed Time" hint="(hours, -1 = none)" min="-1" />
+      <NumberField v-model="form.maxSeedTime" label="Max Seed Time" hint="(hours, -1 = none)" min="-1" />
+    </div>
+    <FieldWarning :message="warnings.seedTime" />
+
+    <NumberField
+      v-model="form.deleteCompletedAfterDays"
+      label="Delete After Goal Reached"
+      hint="(days, -1 = never)"
+      min="-1"
+      step="0.5"
+    />
+    <FieldWarning :message="warnings.autoDelete" />
+
+    <div class="grid grid-cols-2 gap-3">
       <NumberField v-model="form.minLeechers" label="Min Leechers" min="0" />
       <NumberField v-model="form.minSeeders" label="Min Seeders" min="0" />
     </div>

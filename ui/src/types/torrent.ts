@@ -5,6 +5,7 @@ export interface TorrentInfo {
   size: number;
   uploaded: number;
   reportedUploaded: number;
+  seedTime: number;
   seeders: number;
   leechers: number;
   active: boolean;
@@ -21,7 +22,7 @@ export interface TorrentInfo {
 
 export interface TorrentStatusWire {
   meta?: { infoHash?: string; name?: string; filePath?: string; totalSize?: number };
-  seedState?: { infoHash?: string; uploaded?: number };
+  seedState?: { infoHash?: string; uploaded?: number; seedTime?: number };
   reportedUploaded?: number;
   seeders?: number;
   leechers?: number;

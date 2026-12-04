@@ -8,6 +8,7 @@ export function fromWire(t: TorrentStatusWire, index: number): TorrentInfo {
     size: t.meta?.totalSize || 0,
     uploaded: t.seedState?.uploaded || 0,
     reportedUploaded: t.reportedUploaded || 0,
+    seedTime: t.seedState?.seedTime || 0,
     seeders: t.seeders || 0,
     leechers: t.leechers || 0,
     active: t.active,

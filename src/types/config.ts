@@ -13,6 +13,9 @@ export interface AppConfig {
   minSeeders: number;
   minRatioTarget: number;
   maxRatioTarget: number;
+  minSeedTime: number;
+  maxSeedTime: number;
+  deleteCompletedAfterDays: number;
   showFileName: boolean;
   theme: string;
   colorStyle: ColorStyle;

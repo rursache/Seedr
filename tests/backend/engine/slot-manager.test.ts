@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   deactivateTorrent,
-  freeCompletedSlot,
+  activateTorrentsOwingSeedTime,
+  releaseFinishedTorrents,
   getSlotOccupyingTorrents,
   rebalanceActiveTorrents,
   rotateTorrents,
@@ -143,36 +144,60 @@ describe('deactivateTorrent', () => {
   });
 });
 
-describe('freeCompletedSlot', () => {
-  it('moves the slot from the completed torrent to the first queued one', () => {
+describe('releaseFinishedTorrents', () => {
+  const HOUR = 60 * 60 * 1000;
+
+  it('stops announcing finished torrents that sit above the slot limit, oldest goal first', () => {
     const { ctx, add } = setup({ simultaneousSeed: 1 });
-    const done = add('a', { completed: true });
-    const next = add('b', { active: false, seeding: true, consecutiveFailures: 3, lastFailureTransient: true });
-    const later = add('c', { active: false });
+    const seeding = add('a');
+    const older = add('b', { completed: true });
+    older.torrent.seedState.goalReachedAt = 1000;
+    const newer = add('c', { completed: true });
+    newer.torrent.seedState.goalReachedAt = 2000;
+    add('d', { active: false });
 
-    freeCompletedSlot(ctx, done.hash);
+    releaseFinishedTorrents(ctx);
 
-    expect(done.torrent.active).toBe(false);
-    expect(next.torrent).toMatchObject({
-      active: true,
-      seeding: false,
-      lastEvent: '',
-      consecutiveFailures: 0,
-      lastFailureTransient: false,
-    });
-    expect(later.torrent.active).toBe(false);
-    expect(ctx.bandwidth.updateTorrent).toHaveBeenCalledWith(next.hash, { active: true, eligible: false });
-    expect(ctx.scheduler.schedule).toHaveBeenCalledWith(next.hash, 0);
+    expect(seeding.torrent.active).toBe(true);
+    expect(older.torrent.active).toBe(false);
+    expect(newer.torrent.active).toBe(false);
+    expect(ctx.announceForTorrent).not.toHaveBeenCalledWith(seeding.hash, 'stopped');
   });
 
-  it('leaves the completed torrent active when nothing is queued', () => {
+  it('keeps a completed torrent announcing while it still owes minimum seed time', () => {
+    const { ctx, add } = setup({ simultaneousSeed: 1, minSeedTime: 72 });
+    add('a');
+    const owing = add('b', { completed: true });
+    owing.torrent.seedState.seedTime = 10 * HOUR;
+
+    releaseFinishedTorrents(ctx);
+
+    expect(owing.torrent.active).toBe(true);
+  });
+
+  it('leaves a finished torrent active when it fits within the limit', () => {
     const { ctx, add } = setup({ simultaneousSeed: 1 });
     const done = add('a', { completed: true });
 
-    freeCompletedSlot(ctx, done.hash);
+    releaseFinishedTorrents(ctx);
 
     expect(done.torrent.active).toBe(true);
     expect(ctx.announceForTorrent).not.toHaveBeenCalled();
+  });
+});
+
+describe('activateTorrentsOwingSeedTime', () => {
+  it('brings back completed torrents that have not seeded long enough, outside the slot limit', () => {
+    const { ctx, add } = setup({ simultaneousSeed: 1, minSeedTime: 1 });
+    add('a');
+    const owing = add('b', { active: false, completed: true });
+    const served = add('c', { active: false, completed: true });
+    served.torrent.seedState.seedTime = 60 * 60 * 1000;
+
+    activateTorrentsOwingSeedTime(ctx);
+
+    expect(owing.torrent.active).toBe(true);
+    expect(served.torrent.active).toBe(false);
   });
 });
 

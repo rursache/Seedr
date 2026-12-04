@@ -2,6 +2,8 @@ import { basename } from 'node:path';
 import type { SeedrStatus, TorrentListItem, TorrentStatusView } from '../types/index.js';
 import { MOCK_TORRENTS, type MockTorrent } from './fixtures.js';
 
+const DEMO_ANNOUNCE_INTERVAL_MS = 30 * 60 * 1000;
+
 function randomHex(len: number): string {
   const chars = '0123456789abcdef';
   let s = '';
@@ -35,6 +37,7 @@ function buildTorrentState(mock: MockTorrent, index: number): TorrentStatusView 
       lastAnnounce: Date.now() - (index * 120_000),
       announceCount: mock.announceCount,
       ratioRoll: (index % 5) / 4,
+      seedTime: mock.announceCount * DEMO_ANNOUNCE_INTERVAL_MS,
     },
     peerId: Buffer.from(`-qB5140-${randomHex(12)}`).toString('hex'),
     key: randomHex(8),
@@ -98,6 +101,7 @@ export function getDemoTorrentList(): TorrentListItem[] {
     size: t.meta.totalSize,
     uploaded: t.seedState.uploaded,
     reportedUploaded: t.reportedUploaded,
+    seedTime: t.seedState.seedTime ?? 0,
     seeders: t.seeders,
     leechers: t.leechers,
     active: t.active,

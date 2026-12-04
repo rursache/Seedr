@@ -19,7 +19,7 @@ describe('Seedr store socket bindings', () => {
     socket.emitLocal('state', stateWith([
       {
         meta: { name: 'Ubuntu ISO', filePath: '/tmp/ubuntu.torrent', totalSize: 1024 },
-        seedState: { infoHash: 'abc123', uploaded: 2048 },
+        seedState: { infoHash: 'abc123', uploaded: 2048, seedTime: 3_600_000 },
         reportedUploaded: 1024,
         seeders: 10,
         leechers: 4,
@@ -42,6 +42,7 @@ describe('Seedr store socket bindings', () => {
       size: 1024,
       uploaded: 2048,
       reportedUploaded: 1024,
+      seedTime: 3_600_000,
       tracker: 'http://tracker.example.com/announce',
       active: true,
       seeding: true,
@@ -66,6 +67,7 @@ describe('Seedr store socket bindings', () => {
       size: 0,
       uploaded: 0,
       reportedUploaded: 0,
+      seedTime: 0,
       seeders: 0,
       leechers: 0,
       active: false,

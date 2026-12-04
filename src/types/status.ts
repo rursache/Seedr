@@ -7,6 +7,7 @@ export interface TorrentListItem {
   size: number;
   uploaded: number;
   reportedUploaded: number;
+  seedTime: number;
   seeders: number;
   leechers: number;
   active: boolean;

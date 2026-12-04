@@ -226,7 +226,7 @@ describe('announceForTorrent', () => {
     expect(queued.torrent.active).toBe(true);
     expect(ctx.scheduler.schedule).toHaveBeenCalledWith(queued.hash, 0);
     expect(events.filter(([name]) => name === 'torrent:completed')).toEqual([
-      ['torrent:completed', { infoHash: hash, name: 'torrent-a' }],
+      ['torrent:completed', { infoHash: hash, name: 'torrent-a', reason: 'Ratio target reached' }],
     ]);
     expect(mockedAnnounce.mock.calls.map(([options]) => options.event)).toEqual(['', 'stopped']);
     expect(ctx.bandwidth.updateTorrent).toHaveBeenCalledWith(hash, expect.objectContaining({ eligible: false }));

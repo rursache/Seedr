@@ -8,7 +8,8 @@ import { createLogger } from '../shared/logger.js';
 import { loadClientProfile } from '../emulation/profile-loader.js';
 import { generateKey, generatePeerId } from '../emulation/generators.js';
 import { checkTorrentEligible } from './eligibility.js';
-import { refreshRatioCompletion } from './ratio-goal.js';
+import { refreshGoalCompletion } from './ratio-goal.js';
+import { seedTimeRangeIssue } from '../config/seed-time-range.js';
 import type { SeedContext } from './seed-context.js';
 
 const logger = createLogger('config-updater');
@@ -50,6 +51,8 @@ export async function updateConfig(
   const nextConfig = { ...oldConfig, ...updates };
   const ratioIssue = ratioRangeIssue(nextConfig);
   if (ratioIssue) throw new Error(ratioIssue);
+  const seedTimeIssue = seedTimeRangeIssue(nextConfig);
+  if (seedTimeIssue) throw new Error(seedTimeIssue);
   const clientChanged = !!updates.client && updates.client !== oldClient;
   let nextProfile = ctx.profile;
   const regeneratedStates = new Map<string, { peerId: Buffer; key: string }>();
@@ -106,8 +109,13 @@ export async function updateConfig(
     ctx.startRotationTimer();
   }
 
-  if (updates.minRatioTarget !== undefined || updates.maxRatioTarget !== undefined) {
-    refreshRatioCompletion(ctx);
+  if (
+    updates.minRatioTarget !== undefined ||
+    updates.maxRatioTarget !== undefined ||
+    updates.minSeedTime !== undefined ||
+    updates.maxSeedTime !== undefined
+  ) {
+    refreshGoalCompletion(ctx);
   }
 
   if (

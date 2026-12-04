@@ -24,6 +24,8 @@ export interface TorrentSeedState {
   announceCount: number;
   ratioRoll: number;
   ratioTargetOverride?: number;
+  seedTime?: number;
+  goalReachedAt?: number;
 }
 
 export interface SeedState {

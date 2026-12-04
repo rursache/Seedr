@@ -58,6 +58,7 @@ export function buildTorrentList(ctx: SeedContext): TorrentListItem[] {
       size: t.meta.totalSize,
       uploaded: t.seedState.uploaded + unreported,
       reportedUploaded: t.seedState.uploaded,
+      seedTime: t.seedState.seedTime ?? 0,
       seeders: t.seeders,
       leechers: t.leechers,
       active: t.active,

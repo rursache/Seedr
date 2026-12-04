@@ -12,7 +12,7 @@ const META: Record<string, EventMeta> = {
   'announce:success': { label: 'Announced', severity: 'success' },
   'torrent:added': { label: 'Torrent added', severity: 'info' },
   'torrent:removed': { label: 'Torrent removed', severity: 'info' },
-  'torrent:completed': { label: 'Ratio target reached', severity: 'success' },
+  'torrent:completed': { label: 'Goal reached', severity: 'success' },
   started: { label: 'Seeding started', severity: 'success' },
   stopped: { label: 'Seeding stopped', severity: 'warn' },
 };
@@ -54,6 +54,7 @@ export function eventDetail(event: SeedrEvent): string {
   const d = event.data;
   if (!d) return '';
   if (typeof d.error === 'string' && d.error) return d.error;
+  if (typeof d.reason === 'string' && d.reason) return d.reason;
   if (typeof d.seeders === 'number') return `${d.seeders} seeders, ${d.leechers} leechers`;
   return '';
 }

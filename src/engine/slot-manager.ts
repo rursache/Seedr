@@ -1,6 +1,7 @@
 import type { AnnounceEvent, TorrentRuntimeState } from '../types/index.js';
 import { createLogger } from '../shared/logger.js';
 import { isRotationEligible } from './eligibility.js';
+import { isGoalReached, meetsMinSeedTime } from './seed-goals.js';
 import type { SeedContext } from './seed-context.js';
 
 const logger = createLogger('slot-manager');
@@ -70,6 +71,9 @@ export function rebalanceActiveTorrents(ctx: SeedContext): void {
       activateTorrent(ctx, hash);
     }
   }
+
+  activateTorrentsOwingSeedTime(ctx);
+  releaseFinishedTorrents(ctx);
 }
 
 export function activateNextQueued(ctx: SeedContext): void {
@@ -81,20 +85,27 @@ export function activateNextQueued(ctx: SeedContext): void {
   logger.info({ activated: torrent.meta.name }, 'Queued torrent activated');
 }
 
-export function freeCompletedSlot(ctx: SeedContext, infoHash: string): void {
-  const inactive = getQueuedTorrents(ctx);
-  if (inactive.length === 0) return;
+export function activateTorrentsOwingSeedTime(ctx: SeedContext): void {
+  for (const [hash, torrent] of ctx.torrents) {
+    if (!torrent.active && torrent.completed && !meetsMinSeedTime(ctx.config, torrent)) {
+      activateTorrent(ctx, hash);
+    }
+  }
+}
 
-  const completed = ctx.torrents.get(infoHash);
-  deactivateTorrent(ctx, infoHash);
+export function releaseFinishedTorrents(ctx: SeedContext): void {
+  const limit = ctx.config.simultaneousSeed;
+  if (limit === -1) return;
 
-  const [nextHash, nextTorrent] = inactive[0]!;
-  activateTorrent(ctx, nextHash);
+  const activeCount = [...ctx.torrents.values()].filter((t) => t.active).length;
+  const finished = [...ctx.torrents.entries()]
+    .filter(([_, t]) => t.active && isGoalReached(ctx.config, t))
+    .sort((a, b) => (a[1].seedState.goalReachedAt ?? 0) - (b[1].seedState.goalReachedAt ?? 0));
 
-  logger.info(
-    { completed: completed?.meta.name, activated: nextTorrent.meta.name },
-    'Slot freed on ratio completion'
-  );
+  for (const [hash, torrent] of finished.slice(0, Math.max(0, activeCount - limit))) {
+    deactivateTorrent(ctx, hash);
+    logger.info({ name: torrent.meta.name }, 'Finished torrent released');
+  }
 }
 
 export function rotateTorrents(ctx: SeedContext): void {

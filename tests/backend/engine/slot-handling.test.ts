@@ -10,7 +10,7 @@ const createManager = (overrides: Partial<AppConfig> = {}) =>
   createTestManager({ ...BASE_CONFIG, ...overrides }, { port: 51413 });
 
 describe('SeedManager active slot handling', () => {
-  it('treats completed active torrents as free slots during rebalance', () => {
+  it('treats completed active torrents as free slots and releases finished ones during rebalance', () => {
     const manager = createManager({ simultaneousSeed: 1 });
     const completed = makeManagedTorrent('a', { active: true, completed: true, seeding: false });
     const queued = makeManagedTorrent('b', { active: false, completed: false, seeding: false });
@@ -20,7 +20,7 @@ describe('SeedManager active slot handling', () => {
 
     manager.rebalanceActiveTorrents();
 
-    expect(completed.active).toBe(true);
+    expect(completed.active).toBe(false);
     expect(queued.active).toBe(true);
     expect(getSlotOccupyingTorrents(manager)).toEqual([[queued.seedState.infoHash, queued]]);
   });

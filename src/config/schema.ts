@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+const optionalNonNegative = z.number().refine((v) => v === -1 || v >= 0, { message: 'Must be -1 (off) or >= 0' }).default(-1);
+
 export const configSchema = z.object({
   client: z.string().min(1),
   port: z.number().int().min(1).max(65535).default(49152),
@@ -13,6 +15,9 @@ export const configSchema = z.object({
   minSeeders: z.number().int().min(0).default(1),
   minRatioTarget: z.number().default(-1),
   maxRatioTarget: z.number().default(-1),
+  minSeedTime: optionalNonNegative,
+  maxSeedTime: optionalNonNegative,
+  deleteCompletedAfterDays: optionalNonNegative,
   showFileName: z.boolean().default(true),
   theme: z.string().min(1).max(32).regex(/^[a-z0-9-]+$/).default('midnight'),
   colorStyle: z.enum(['auto', 'light', 'dark']).default('auto'),
@@ -29,6 +34,8 @@ export const stateSchema = z.object({
       announceCount: z.number(),
       ratioRoll: z.number().min(0).max(1).optional(),
       ratioTargetOverride: z.number().optional(),
+      seedTime: z.number().min(0).optional(),
+      goalReachedAt: z.number().optional(),
     })
   ),
   lastSaved: z.number(),

@@ -33,6 +33,12 @@ describe('validateConfigUpdate', () => {
     expect(() => validateConfigUpdate({ port: 80.5 })).toThrow();
   });
 
+  it('accepts -1 or any non-negative delay for deleting completed torrents', () => {
+    expect(validateConfigUpdate({ deleteCompletedAfterDays: -1 })).toEqual({ deleteCompletedAfterDays: -1 });
+    expect(validateConfigUpdate({ deleteCompletedAfterDays: 2.5 })).toEqual({ deleteCompletedAfterDays: 2.5 });
+    expect(() => validateConfigUpdate({ deleteCompletedAfterDays: -2 })).toThrow();
+  });
+
   it('should accept valid port', () => {
     expect(validateConfigUpdate({ port: 1 })).toEqual({ port: 1 });
     expect(validateConfigUpdate({ port: 65535 })).toEqual({ port: 65535 });
