@@ -60,6 +60,8 @@ function buildTorrentState(mock: MockTorrent, index: number): TorrentStatusView 
     ratioTargetOverridden: index === 1,
     seedTimeTarget: index === 2 ? 120 : 72 + ((index % 3) / 2) * 96,
     seedTimeOverridden: index === 2,
+    skippedPublic: false,
+    privacyOverride: null,
   };
 }
 
@@ -119,5 +121,7 @@ export function getDemoTorrentList(): TorrentListItem[] {
     ratioTargetOverridden: t.ratioTargetOverridden,
     seedTimeTarget: t.seedTimeTarget,
     seedTimeOverridden: t.seedTimeOverridden,
+    skippedPublic: t.skippedPublic,
+    privacyOverride: t.privacyOverride,
   }));
 }

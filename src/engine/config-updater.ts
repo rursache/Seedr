@@ -113,7 +113,9 @@ export async function updateConfig(
     updates.minRatioTarget !== undefined ||
     updates.maxRatioTarget !== undefined ||
     updates.minSeedTime !== undefined ||
-    updates.maxSeedTime !== undefined
+    updates.maxSeedTime !== undefined ||
+    updates.privateTrackers !== undefined ||
+    updates.publicTrackers !== undefined
   ) {
     refreshGoalCompletion(ctx);
   }

@@ -1,3 +1,5 @@
+export type PrivacyOverride = 'private' | 'public';
+
 export interface TorrentInfo {
   infoHash: string;
   name: string;
@@ -20,6 +22,8 @@ export interface TorrentInfo {
   ratioTargetOverridden: boolean;
   seedTimeTarget: number | null;
   seedTimeOverridden: boolean;
+  skippedPublic: boolean;
+  privacyOverride: PrivacyOverride | null;
 }
 
 export interface TorrentStatusWire {
@@ -39,6 +43,8 @@ export interface TorrentStatusWire {
   ratioTargetOverridden?: boolean;
   seedTimeTarget?: number | null;
   seedTimeOverridden?: boolean;
+  skippedPublic?: boolean;
+  privacyOverride?: PrivacyOverride | null;
 }
 
 export type TorrentStatus = 'seeding' | 'error' | 'waiting' | 'completed';

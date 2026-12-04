@@ -2,6 +2,8 @@ import { z } from 'zod';
 
 const optionalNonNegative = z.number().refine((v) => v === -1 || v >= 0, { message: 'Must be -1 (off) or >= 0' }).default(-1);
 
+const trackerList = z.array(z.string().trim().toLowerCase().min(1).max(253)).max(500).default([]);
+
 export const configSchema = z.object({
   client: z.string().min(1),
   port: z.number().int().min(1).max(65535).default(49152),
@@ -18,6 +20,8 @@ export const configSchema = z.object({
   minSeedTime: optionalNonNegative,
   maxSeedTime: optionalNonNegative,
   deleteCompletedAfterDays: optionalNonNegative,
+  privateTrackers: trackerList,
+  publicTrackers: trackerList,
   showFileName: z.boolean().default(true),
   theme: z.string().min(1).max(32).regex(/^[a-z0-9-]+$/).default('midnight'),
   colorStyle: z.enum(['auto', 'light', 'dark']).default('auto'),
@@ -38,6 +42,7 @@ export const stateSchema = z.object({
       goalReachedAt: z.number().optional(),
       seedTimeRoll: z.number().min(0).max(1).optional(),
       seedTimeOverride: z.number().optional(),
+      privacyOverride: z.enum(['private', 'public']).optional(),
     })
   ),
   lastSaved: z.number(),

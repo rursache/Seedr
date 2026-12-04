@@ -153,6 +153,8 @@ describe('settingsWarnings', () => {
     minSeedTime: -1,
     maxSeedTime: -1,
     deleteCompletedAfterDays: -1,
+    privateTrackers: [],
+    publicTrackers: [],
     showFileName: true,
     theme: 'midnight',
     colorStyle: 'auto' as const,

@@ -4,6 +4,7 @@ import { setCompleted } from './completion.js';
 import { completionReason } from './seed-goals.js';
 import { isValidRatioOverride } from './ratio-target.js';
 import { isValidSeedTimeOverride } from './seed-time-target.js';
+import type { PrivacyOverride } from './tracker-privacy.js';
 import type { SeedContext } from './seed-context.js';
 
 const logger = createLogger('ratio-goal');
@@ -56,6 +57,19 @@ export function setTorrentSeedTime(ctx: SeedContext, hash: string, hours: number
   ctx.state.torrents[hash] = torrent.seedState;
 
   refreshTorrentCompletion(ctx, hash, 'torrent seed time update');
+  ctx.rebalanceActiveTorrents();
+  return true;
+}
+
+export function setTorrentPrivacy(ctx: SeedContext, hash: string, override: PrivacyOverride | null): boolean {
+  const torrent = ctx.torrents.get(hash);
+  if (!torrent) return false;
+
+  if (override === null) delete torrent.seedState.privacyOverride;
+  else torrent.seedState.privacyOverride = override;
+  ctx.state.torrents[hash] = torrent.seedState;
+
+  refreshTorrentCompletion(ctx, hash, 'torrent privacy update');
   ctx.rebalanceActiveTorrents();
   return true;
 }

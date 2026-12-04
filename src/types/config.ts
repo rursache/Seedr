@@ -16,6 +16,8 @@ export interface AppConfig {
   minSeedTime: number;
   maxSeedTime: number;
   deleteCompletedAfterDays: number;
+  privateTrackers: string[];
+  publicTrackers: string[];
   showFileName: boolean;
   theme: string;
   colorStyle: ColorStyle;

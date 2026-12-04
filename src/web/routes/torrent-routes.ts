@@ -119,6 +119,27 @@ export function registerTorrentRoutes(server: FastifyInstance, seedManager: Seed
     }
   );
 
+  server.put<{ Params: { infoHash: string }; Body: { privacy?: unknown } }>(
+    '/api/torrents/:infoHash/privacy',
+    async (request, reply) => {
+      const { infoHash } = request.params;
+      if (!INFO_HASH_RE.test(infoHash)) {
+        return reply.status(400).send({ error: 'Invalid infoHash format' });
+      }
+
+      const privacy = request.body?.privacy;
+      if (privacy !== null && privacy !== 'private' && privacy !== 'public') {
+        return reply.status(400).send({ error: "privacy must be null, 'private' or 'public'" });
+      }
+
+      if (!seedManager.setTorrentPrivacy(infoHash, privacy)) {
+        return reply.status(404).send({ error: 'Torrent not found' });
+      }
+
+      return { success: true };
+    }
+  );
+
   server.post<{ Params: { infoHash: string } }>(
     '/api/torrents/:infoHash/announce',
     async (request, reply) => {

@@ -144,6 +144,16 @@ describe('completion across sessions and config changes', () => {
     expect(torrent.seedState.goalReachedAt).toBeUndefined();
   });
 
+  it('stops seeding a torrent as soon as its tracker is blacklisted in Settings', async () => {
+    const { ctx, add } = setup({ simultaneousSeed: -1 });
+    const { torrent } = add('a');
+
+    await ctx.updateConfig({ publicTrackers: ['tracker.example.com'] });
+
+    expect(torrent).toMatchObject({ completed: true, active: false });
+    expect(torrent.seedState.goalReachedAt).toBeDefined();
+  });
+
   it('rejects a min seed time above the max before changing anything', async () => {
     const { ctx } = setup();
 

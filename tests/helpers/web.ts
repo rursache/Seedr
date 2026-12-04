@@ -18,6 +18,7 @@ export function createMockSeedManager(overrides: Record<string, unknown> = {}) {
     forceAnnounce: vi.fn(() => true),
     setTorrentRatioTarget: vi.fn(() => true),
     setTorrentSeedTime: vi.fn(() => true),
+    setTorrentPrivacy: vi.fn(() => true),
     isRunning: vi.fn(() => true),
     start: vi.fn(),
     stop: vi.fn(),

@@ -24,6 +24,8 @@ const DEFAULT_FORM: AppConfig = {
   minSeedTime: -1,
   maxSeedTime: -1,
   deleteCompletedAfterDays: -1,
+  privateTrackers: [],
+  publicTrackers: [],
   showFileName: true,
   theme: DEFAULT_THEME,
   colorStyle: DEFAULT_COLOR_STYLE,

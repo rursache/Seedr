@@ -56,6 +56,45 @@ describe('addTorrent', () => {
     mockedParse.mockReset();
   });
 
+  it('adds a public torrent as finished without announcing, so the deletion delay starts', () => {
+    const { ctx } = setup({ simultaneousSeed: -1 });
+    ctx.running = true;
+    const completed: unknown[] = [];
+    ctx.on('torrent:completed', (payload: unknown) => completed.push(payload));
+    mockedParse.mockImplementation(() => metaFor('a', { isPrivate: false }));
+
+    addTorrent(ctx, '/torrents/a.torrent');
+
+    const torrent = ctx.torrents.get(hashOf('a'))!;
+    expect(torrent.active).toBe(false);
+    expect(torrent.completed).toBe(true);
+    expect(torrent.seedState.goalReachedAt).toBeDefined();
+    expect(ctx.scheduler.schedule).not.toHaveBeenCalled();
+    expect(completed).toEqual([{ infoHash: hashOf('a'), name: 'torrent-a', reason: 'Public tracker, not seeded' }]);
+  });
+
+  it('keeps the original deletion countdown of a public torrent across restarts', () => {
+    const { ctx } = setup();
+    const completed: unknown[] = [];
+    ctx.on('torrent:completed', (payload: unknown) => completed.push(payload));
+    ctx.state.torrents[hashOf('a')] = makeSeedState({ infoHash: hashOf('a'), goalReachedAt: 1234 });
+    mockedParse.mockImplementation(() => metaFor('a', { isPrivate: false }));
+
+    addTorrent(ctx, '/torrents/a.torrent');
+
+    expect(ctx.torrents.get(hashOf('a'))!.seedState.goalReachedAt).toBe(1234);
+    expect(completed).toEqual([]);
+  });
+
+  it('seeds a flagless torrent whose tracker is whitelisted', () => {
+    const { ctx } = setup({ privateTrackers: ['example.com'] });
+    mockedParse.mockImplementation(() => metaFor('a', { isPrivate: false }));
+
+    addTorrent(ctx, '/torrents/a.torrent');
+
+    expect(ctx.torrents.get(hashOf('a'))).toMatchObject({ active: true, completed: false });
+  });
+
   it('registers a parsed torrent with a fresh identity and seed state', () => {
     const { ctx, events } = setup();
 

@@ -6,6 +6,7 @@ import type { SettingsWarnings } from './settings-validation';
 import InterfaceSection from './InterfaceSection.vue';
 import ClientEmulationSection from './ClientEmulationSection.vue';
 import SeedingRulesSection from './SeedingRulesSection.vue';
+import TrackersSection from './TrackersSection.vue';
 
 defineProps<{ form: AppConfig; warnings: SettingsWarnings }>();
 
@@ -29,6 +30,10 @@ const store = useSeedrStore();
       <div class="border-t border-line-subtle pt-5 space-y-3">
         <ToggleSwitch v-model="form.keepTorrentWithZeroLeechers" label="Keep torrents with zero leechers" />
         <ToggleSwitch v-model="form.skipIfNoPeers" label="Skip upload if no peers" />
+      </div>
+
+      <div class="border-t border-line-subtle pt-5">
+        <TrackersSection :form="form" />
       </div>
     </div>
   </div>

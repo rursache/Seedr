@@ -1,13 +1,14 @@
 import { createLogger } from '../shared/logger.js';
 import type { SeedContext } from './seed-context.js';
 import { completionReason, syncGoalReached, type CompletionReason } from './seed-goals.js';
-import { releaseFinishedTorrents, activateNextQueued } from './slot-manager.js';
+import { releaseFinishedTorrents, releaseSkippedTorrents, activateNextQueued } from './slot-manager.js';
 
 const logger = createLogger('completion');
 
 const REASON_TEXT: Record<CompletionReason, string> = {
   ratio: 'Ratio target reached',
   seedTime: 'Seed time reached',
+  public: 'Public tracker, not seeded',
 };
 
 export function setCompleted(ctx: SeedContext, hash: string, completed: boolean, now = Date.now()): boolean {
@@ -43,4 +44,5 @@ export function completeTorrent(ctx: SeedContext, hash: string, reason: Completi
     activateNextQueued(ctx);
     releaseFinishedTorrents(ctx);
   }
+  releaseSkippedTorrents(ctx);
 }

@@ -32,7 +32,8 @@ import { rebalanceActiveTorrents, rotateTorrents } from './slot-manager.js';
 import { addTorrent, removeTorrent, findTorrentByPath, scanTorrents } from './torrent-registry.js';
 import { buildStatus, buildTorrentList } from './status-view.js';
 import { updateConfig } from './config-updater.js';
-import { setTorrentRatioTarget, setTorrentSeedTime } from './ratio-goal.js';
+import { setTorrentPrivacy, setTorrentRatioTarget, setTorrentSeedTime } from './ratio-goal.js';
+import type { PrivacyOverride } from './tracker-privacy.js';
 import {
   announceStoppedForAll,
   persistState,
@@ -267,6 +268,10 @@ export class SeedManager extends EventEmitter implements SeedContext {
 
   setTorrentSeedTime(infoHash: string, hours: number | null): boolean {
     return setTorrentSeedTime(this, infoHash, hours);
+  }
+
+  setTorrentPrivacy(infoHash: string, override: PrivacyOverride | null): boolean {
+    return setTorrentPrivacy(this, infoHash, override);
   }
 
   async forceAnnounce(infoHash: string): Promise<boolean> {

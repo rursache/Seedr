@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, onUnmounted } from 'vue';
 import { useSeedrStore, type TorrentInfo } from '@/stores/seedr';
+import type { PrivacyOverride } from '@/types';
 import { formatBytes, formatDuration, formatSpeed } from '@/utils/format';
 import { getTorrentStatusBadge } from './torrent-status';
 import RatioGoal from './RatioGoal.vue';
@@ -30,6 +31,10 @@ function remove() {
   confirmingRemove.value = true;
   clearTimeout(confirmTimer);
   confirmTimer = setTimeout(() => { confirmingRemove.value = false; }, 3000);
+}
+
+function setPrivacy(privacy: PrivacyOverride | null) {
+  store.setPrivacy(props.torrent.infoHash, privacy);
 }
 
 function announce() {
@@ -66,6 +71,18 @@ function announce() {
         <SeedTimeGoal :torrent="torrent" />
       </div>
       <div class="flex items-center gap-2 shrink-0">
+        <button
+          v-if="torrent.skippedPublic"
+          @click="setPrivacy('private')"
+          class="text-xs text-content-muted hover:text-primary-accent bg-primary-strong/5 hover:bg-primary-strong/10 border border-primary-strong/10 hover:border-primary-strong/20 px-2.5 py-1 rounded-lg transition-all"
+          title="Public tracker: not seeded and deleted after the delay. Click to seed it like a private one"
+        >Seed anyway</button>
+        <button
+          v-else-if="torrent.privacyOverride === 'private'"
+          @click="setPrivacy(null)"
+          class="text-xs text-content-muted hover:text-content-strong bg-surface-input border border-line/50 px-2.5 py-1 rounded-lg transition-all"
+          title="Seeded anyway. Click to go back to the automatic private or public detection"
+        >Auto detect</button>
         <button
           v-if="torrent.active && store.status?.running"
           @click="announce"

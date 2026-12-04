@@ -73,3 +73,10 @@ describe('getTorrentStatusBadge', () => {
     expect(badge.label).toBe('Idle');
   });
 });
+
+describe('getTorrentStatusBadge for public torrents', () => {
+  it('labels a skipped public torrent Public rather than Completed', () => {
+    const badge = getTorrentStatusBadge(makeTorrent({ completed: true, skippedPublic: true }), true, false);
+    expect(badge.label).toBe('Public');
+  });
+});

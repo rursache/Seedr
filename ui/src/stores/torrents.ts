@@ -1,7 +1,7 @@
 import { computed, ref, type Ref } from 'vue';
 import * as api from '@/services/api';
 import type { UploadResult } from '@/services/api';
-import type { AppConfig, TorrentInfo, TorrentStatus, TorrentStatusFilter, TorrentStatusWire } from '@/types';
+import type { AppConfig, PrivacyOverride, TorrentInfo, TorrentStatus, TorrentStatusFilter, TorrentStatusWire } from '@/types';
 import { hasStatus, isEligible } from '@/features/torrents/eligibility';
 import { fromWire } from '@/features/torrents/torrent-wire';
 
@@ -76,6 +76,15 @@ export function createTorrentsSlice(config: Ref<AppConfig | null>) {
     }
   }
 
+  async function setPrivacy(infoHash: string, privacy: PrivacyOverride | null): Promise<boolean> {
+    try {
+      await api.putPrivacy(infoHash, privacy);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   async function removeTorrent(infoHash: string) {
     torrents.value = torrents.value.filter((t) => t.infoHash !== infoHash);
     try {
@@ -104,5 +113,6 @@ export function createTorrentsSlice(config: Ref<AppConfig | null>) {
     removeTorrent,
     setRatioTarget,
     setSeedTime,
+    setPrivacy,
   };
 }

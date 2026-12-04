@@ -1,4 +1,4 @@
-import type { AppConfig, SeedrEvent, SeedrState, TorrentInfo, VersionInfo } from '@/types';
+import type { AppConfig, PrivacyOverride, SeedrEvent, SeedrState, TorrentInfo, VersionInfo } from '@/types';
 
 async function getJson<T>(url: string): Promise<T> {
   const res = await fetch(url);
@@ -57,6 +57,15 @@ export async function putSeedTime(infoHash: string, seedTime: number | null): Pr
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ seedTime }),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+}
+
+export async function putPrivacy(infoHash: string, privacy: PrivacyOverride | null): Promise<void> {
+  const res = await fetch(`/api/torrents/${infoHash}/privacy`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ privacy }),
   });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
 }

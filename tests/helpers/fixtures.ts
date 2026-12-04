@@ -25,6 +25,8 @@ export function makeConfig(overrides: Partial<AppConfig> = {}): AppConfig {
     minSeedTime: -1,
     maxSeedTime: -1,
     deleteCompletedAfterDays: -1,
+    privateTrackers: [],
+    publicTrackers: [],
     showFileName: true,
     theme: 'midnight',
     colorStyle: 'auto',
@@ -57,7 +59,7 @@ export function makeMeta(overrides: Partial<TorrentMeta> = {}): TorrentMeta {
     pieceLength: 262144,
     files: [{ path: 'test.txt', length: 1024 * 1024 }],
     trackers: ['http://tracker1.example.com/announce'],
-    isPrivate: false,
+    isPrivate: true,
     filePath: '/tmp/test.torrent',
     ...overrides,
   };
@@ -106,7 +108,7 @@ export function makeTorrent(overrides: Partial<TorrentRuntimeState> = {}): Torre
       files: [],
       trackers: ['http://tracker.example.com/announce'],
       pieceLength: 262144,
-      isPrivate: false,
+      isPrivate: true,
       filePath: '/tmp/test.torrent',
     },
     seedState: {

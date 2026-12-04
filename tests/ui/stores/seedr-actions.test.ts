@@ -156,6 +156,18 @@ describe('Seedr store REST actions', () => {
     expect(await store.setSeedTime('abc123', null)).toBe(false);
   });
 
+  it('sends a per torrent privacy override', async () => {
+    const store = useSeedrStore();
+
+    fetchMock().mockResolvedValueOnce(jsonResponse({ success: true }) as any);
+    expect(await store.setPrivacy('abc123', 'private')).toBe(true);
+    expect(fetchMock()).toHaveBeenLastCalledWith('/api/torrents/abc123/privacy', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ privacy: 'private' }),
+    });
+  });
+
   it('keeps an action pending until the engine confirms it', async () => {
     fetchMock().mockResolvedValue(jsonResponse({}) as any);
 

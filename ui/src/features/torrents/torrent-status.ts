@@ -4,6 +4,7 @@ export interface TorrentStatusInput {
   completed: boolean;
   lastFailureTransient: boolean;
   consecutiveFailures: number;
+  skippedPublic?: boolean;
 }
 
 export interface TorrentStatusBadge {
@@ -16,6 +17,7 @@ export function getTorrentStatusBadge(
   running: boolean | undefined,
   eligible: boolean
 ): TorrentStatusBadge {
+  if (torrent.skippedPublic) return { label: 'Public', class: 'bg-surface-input text-content-muted border border-line/50' };
   if (torrent.completed) return { label: 'Completed', class: 'bg-info-soft/50 text-info-accent border border-info-soft-line/50' };
   if (!running) return { label: 'Idle', class: 'bg-surface-input text-content-muted border border-line/50' };
   if (torrent.lastFailureTransient && torrent.active && !torrent.seeding) {

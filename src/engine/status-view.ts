@@ -4,6 +4,7 @@ import { infoHashToHex } from '../torrents/torrent-parser.js';
 import type { SeedContext } from './seed-context.js';
 import { resolveRatioTarget } from './ratio-target.js';
 import { resolveSeedTimeTarget } from './seed-time-target.js';
+import { shouldSeed } from './tracker-privacy.js';
 
 export interface StatusExtras {
   startTime: number;
@@ -16,6 +17,8 @@ function ratioGoalView(ctx: SeedContext, torrent: TorrentRuntimeState) {
     ratioTargetOverridden: torrent.seedState.ratioTargetOverride !== undefined,
     seedTimeTarget: resolveSeedTimeTarget(ctx.config, torrent.seedState),
     seedTimeOverridden: torrent.seedState.seedTimeOverride !== undefined,
+    skippedPublic: !shouldSeed(ctx.config, torrent.meta, torrent.seedState),
+    privacyOverride: torrent.seedState.privacyOverride ?? null,
   };
 }
 

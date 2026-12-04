@@ -1,4 +1,4 @@
-export type { TorrentInfo, TorrentStatusWire, TorrentStatus, TorrentStatusFilter } from './torrent';
+export type { PrivacyOverride, TorrentInfo, TorrentStatusWire, TorrentStatus, TorrentStatusFilter } from './torrent';
 export type { AppConfig } from './config';
 export type { PortCheckNode, PortCheckStatus, SeedrState } from './status';
 export type { SeedrEvent } from './events';

@@ -56,6 +56,8 @@ export function fullConfig(overrides: Record<string, unknown> = {}) {
     minSeedTime: 72,
     maxSeedTime: 168,
     deleteCompletedAfterDays: 3,
+    privateTrackers: ['tracker.example.org'],
+    publicTrackers: [],
     showFileName: false,
     theme: 'midnight',
     colorStyle: 'dark' as const,

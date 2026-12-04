@@ -127,3 +127,27 @@ describe('setTorrentSeedTime', () => {
     expect(createManager().setTorrentSeedTime('f'.repeat(40), 5)).toBe(false);
   });
 });
+
+describe('setTorrentPrivacy', () => {
+  it('seeds a skipped public torrent anyway, then skips it again when the override is cleared', () => {
+    const manager = createManager({ simultaneousSeed: -1, deleteCompletedAfterDays: 3 });
+    const torrent = makeManagedTorrent('a', { active: false, completed: true });
+    torrent.meta.isPrivate = false;
+    torrent.seedState.goalReachedAt = 1000;
+    manager.torrents.set(torrent.seedState.infoHash, torrent);
+    const hash = torrent.seedState.infoHash;
+
+    expect(manager.setTorrentPrivacy(hash, 'private')).toBe(true);
+    expect(torrent).toMatchObject({ active: true, completed: false });
+    expect(torrent.seedState.goalReachedAt).toBeUndefined();
+
+    manager.setTorrentPrivacy(hash, null);
+    expect(torrent).toMatchObject({ active: false, completed: true });
+    expect(torrent.seedState.privacyOverride).toBeUndefined();
+    expect(torrent.seedState.goalReachedAt).toBeDefined();
+  });
+
+  it('returns false for an unknown torrent', () => {
+    expect(createManager().setTorrentPrivacy('f'.repeat(40), 'private')).toBe(false);
+  });
+});

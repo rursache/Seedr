@@ -11,6 +11,8 @@ import { parseTorrentFile, infoHashToHex } from '../torrents/torrent-parser.js';
 import { createEmulatorState } from '../emulation/identity.js';
 import { rollRatio } from './ratio-target.js';
 import { rollSeedTime } from './seed-time-target.js';
+import { shouldSeed } from './tracker-privacy.js';
+import { completeTorrent, setCompleted } from './completion.js';
 import { activateNextQueued, getSlotOccupyingTorrents } from './slot-manager.js';
 import type { SeedContext } from './seed-context.js';
 
@@ -38,12 +40,14 @@ export function addTorrent(ctx: SeedContext, filePath: string): boolean {
       return false;
     }
 
-    const activeCount = getSlotOccupyingTorrents(ctx).length;
-    const active = ctx.config.simultaneousSeed === -1 || activeCount < ctx.config.simultaneousSeed;
-
     const seedState = ctx.state.torrents[hexHash] || newSeedState(hexHash);
     seedState.ratioRoll ??= rollRatio();
     seedState.seedTimeRoll ??= rollSeedTime();
+    const skipped = !shouldSeed(ctx.config, meta, seedState);
+
+    const activeCount = getSlotOccupyingTorrents(ctx).length;
+    const active =
+      !skipped && (ctx.config.simultaneousSeed === -1 || activeCount < ctx.config.simultaneousSeed);
 
     const emulatorState = createEmulatorState(ctx.profile);
     const { peerId, key } = emulatorState;
@@ -86,6 +90,7 @@ export function addTorrent(ctx: SeedContext, filePath: string): boolean {
     }
 
     ctx.emit('torrent:added', { infoHash: hexHash, name: meta.name });
+    if (skipped) markSkipped(ctx, hexHash);
     logger.info({ name: meta.name, hash: hexHash.slice(0, 8), active }, 'Torrent added');
 
     return true;
@@ -128,6 +133,12 @@ export async function removeTorrent(
 
 function newSeedState(hexHash: string): TorrentSeedState {
   return { infoHash: hexHash, uploaded: 0, downloaded: 0, lastAnnounce: 0, announceCount: 0, ratioRoll: rollRatio(), seedTimeRoll: rollSeedTime() };
+}
+
+function markSkipped(ctx: SeedContext, hash: string): void {
+  const alreadyCounting = ctx.torrents.get(hash)?.seedState.goalReachedAt !== undefined;
+  if (alreadyCounting) setCompleted(ctx, hash, true);
+  else completeTorrent(ctx, hash, 'public');
 }
 
 export function findTorrentByPath(ctx: SeedContext, filePath: string): string | null {

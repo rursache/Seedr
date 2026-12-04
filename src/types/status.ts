@@ -22,6 +22,8 @@ export interface TorrentListItem {
   ratioTargetOverridden: boolean;
   seedTimeTarget: number | null;
   seedTimeOverridden: boolean;
+  skippedPublic: boolean;
+  privacyOverride: 'private' | 'public' | null;
 }
 
 export interface TorrentStatusView extends Omit<TorrentRuntimeState, 'meta' | 'peerId'> {
@@ -33,6 +35,8 @@ export interface TorrentStatusView extends Omit<TorrentRuntimeState, 'meta' | 'p
   ratioTargetOverridden: boolean;
   seedTimeTarget: number | null;
   seedTimeOverridden: boolean;
+  skippedPublic: boolean;
+  privacyOverride: 'private' | 'public' | null;
 }
 
 export interface PortCheckNode {

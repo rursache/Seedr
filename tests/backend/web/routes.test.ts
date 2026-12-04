@@ -143,6 +143,22 @@ describe('Torrent Routes', () => {
     expect((await server.inject({ method: 'PUT', url, payload: { seedTime: 5 } })).statusCode).toBe(404);
   });
 
+  it('PUT /api/torrents/:infoHash/privacy accepts private, public or null and rejects the rest', async () => {
+    const hash = 'a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2';
+    const url = `/api/torrents/${hash}/privacy`;
+
+    for (const privacy of ['private', 'public', null]) {
+      expect((await server.inject({ method: 'PUT', url, payload: { privacy } })).statusCode).toBe(200);
+      expect(mockSM.setTorrentPrivacy).toHaveBeenLastCalledWith(hash, privacy);
+    }
+    for (const payload of [{ privacy: 'secret' }, {}]) {
+      expect((await server.inject({ method: 'PUT', url, payload })).statusCode).toBe(400);
+    }
+
+    mockSM.setTorrentPrivacy.mockReturnValueOnce(false);
+    expect((await server.inject({ method: 'PUT', url, payload: { privacy: null } })).statusCode).toBe(404);
+  });
+
   it('POST /api/torrents/:infoHash/announce returns 400 when engine not running', async () => {
     mockSM.isRunning.mockReturnValueOnce(false);
     const hash = 'a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2';

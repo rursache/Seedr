@@ -28,6 +28,7 @@ export interface TorrentSeedState {
   goalReachedAt?: number;
   seedTimeRoll: number;
   seedTimeOverride?: number;
+  privacyOverride?: 'private' | 'public';
 }
 
 export interface SeedState {
