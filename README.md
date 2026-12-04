@@ -51,7 +51,7 @@ Everything else about the setup is the same as upstream.
 
 ### Torrent list grouped by goal state
 
-The list is split into blocks by how far each torrent is from its goals:
+The Torrents card is duplicated into one card per goal state, and each card keeps the torrents grouped by tracker under collapsible headers:
 
 - **Seeding (Ratio + Seeding Time)**: both goals pending
 - **Seeding (Ratio)**: seed time reached, ratio pending
@@ -60,9 +60,11 @@ The list is split into blocks by how far each torrent is from its goals:
 - **Completed**: both goals met, with the deletion countdown when a delay is set
 - **Excluded**: kind switched off or blacklisted tracker, never announced
 
+The five main cards always show, even when empty. Search and sort sit in the first card's header and apply to every card.
+
 ### Whitelist and blacklist shortcuts
 
-Each tracker comes with two shortcuts in the list: one click adds its host to the whitelist or the blacklist in Settings (and removes it from the other list), and clicking the active shortcut again removes it.
+Each tracker header carries two shortcuts that apply to the whole tracker: one click adds its host to the whitelist or the blacklist in Settings (and removes it from the other list), and clicking the active shortcut again removes it.
 
 ### Compact torrent rows
 

@@ -1,24 +1,28 @@
 <script setup lang="ts">
-import type { TorrentGroupView } from './torrent-view';
+import type { TrackerGroupView } from './torrent-view';
 import TorrentRow from './TorrentRow.vue';
+import TrackerShortcuts from './TrackerShortcuts.vue';
 
-defineProps<{ group: TorrentGroupView; first: boolean; collapsed: boolean; showFileName: boolean }>();
+defineProps<{ group: TrackerGroupView; first: boolean; collapsed: boolean; showFileName: boolean }>();
 defineEmits<{ toggle: [] }>();
 </script>
 
 <template>
   <div>
     <div
-      class="px-4 py-2 bg-surface-input/40 flex items-center justify-between cursor-pointer select-none hover:bg-surface-input/60 transition-colors"
+      class="px-4 py-2 bg-surface-input/40 flex items-center justify-between gap-3 cursor-pointer select-none hover:bg-surface-input/60 transition-colors"
       :class="first ? '' : 'border-t border-line-subtle'"
       @click="$emit('toggle')"
     >
-      <div class="flex items-center gap-2 text-xs text-content-secondary">
+      <div class="flex items-center gap-2 text-xs text-content-secondary min-w-0">
         <span class="text-content-faint text-xs transition-transform duration-200" :class="collapsed ? '' : 'rotate-90'">&#9654;</span>
         <span class="font-medium text-content-strong">{{ group.name }}</span>
-        <span class="text-content-faint">{{ group.subtitle }}</span>
+        <span class="text-content-faint truncate">{{ group.host }}</span>
       </div>
-      <span class="text-xs text-content-faint">{{ group.torrents.length }}</span>
+      <div class="flex items-center gap-3 shrink-0">
+        <TrackerShortcuts :host="group.host" />
+        <span class="text-xs text-content-faint">{{ group.torrents.length }}</span>
+      </div>
     </div>
 
     <div

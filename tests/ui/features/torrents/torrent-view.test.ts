@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   filterTorrents,
   groupByPhase,
+  groupByTracker,
   sortIndicator,
   sortTorrents,
 } from '@ui/features/torrents/torrent-view';
@@ -60,22 +61,45 @@ describe('sortTorrents', () => {
   });
 });
 
-describe('groupByPhase', () => {
-  it('splits torrents into goal blocks in a fixed order, skips empty ones and keeps row order', () => {
-    const groups = groupByPhase([
-      torrent('One', { goalPhase: 'completed' }),
-      torrent('Two', { goalPhase: 'seedTime' }),
-      torrent('Three', { goalPhase: 'ratioAndSeedTime' }),
-      torrent('Four', { goalPhase: 'excluded' }),
-      torrent('Five', { goalPhase: 'seedTime' }),
+describe('groupByTracker', () => {
+  it('groups by lower case host, orders groups by tracker name and keeps row order', () => {
+    const groups = groupByTracker([
+      torrent('One', { tracker: 'https://Tracker.TorrentLeech.org/a/announce' }),
+      torrent('Two', { tracker: 'udp://tracker.opentrackr.org:1337/announce' }),
+      torrent('Three', { tracker: 'https://tracker.torrentleech.org/b/announce' }),
+      torrent('Four', { tracker: '' }),
     ]);
 
-    expect(groups.map((g) => [g.name, names(g.torrents)])).toEqual([
-      ['Seeding (Ratio + Seeding Time)', ['Three']],
-      ['Seeding (Seeding Time)', ['Two', 'Five']],
-      ['Completed', ['One']],
-      ['Excluded', ['Four']],
+    expect(groups.map((g) => [g.name, g.host, names(g.torrents)])).toEqual([
+      ['Opentrackr', 'tracker.opentrackr.org', ['Two']],
+      ['Torrentleech', 'tracker.torrentleech.org', ['One', 'Three']],
+      ['Unknown', 'unknown', ['Four']],
     ]);
+  });
+});
+
+describe('groupByPhase', () => {
+  it('keeps every goal block in a fixed order with its torrents grouped by tracker', () => {
+    const blocks = groupByPhase([
+      torrent('One', { goalPhase: 'completed', tracker: 'https://a.example.com/announce' }),
+      torrent('Two', { goalPhase: 'seedTime', tracker: 'https://b.example.org/announce' }),
+      torrent('Three', { goalPhase: 'ratioAndSeedTime', tracker: 'https://a.example.com/announce' }),
+      torrent('Four', { goalPhase: 'excluded', tracker: 'https://a.example.com/announce' }),
+      torrent('Five', { goalPhase: 'seedTime', tracker: 'https://a.example.com/announce' }),
+    ]);
+
+    expect(blocks.map((b) => [b.name, b.count, b.trackers.map((g) => [g.host, names(g.torrents)])])).toEqual([
+      ['Seeding (Ratio + Seeding Time)', 1, [['a.example.com', ['Three']]]],
+      ['Seeding (Ratio)', 0, []],
+      ['Seeding (Seeding Time)', 2, [['a.example.com', ['Five']], ['b.example.org', ['Two']]]],
+      ['Completed', 1, [['a.example.com', ['One']]]],
+      ['Excluded', 1, [['a.example.com', ['Four']]]],
+    ]);
+  });
+
+  it('shows the no goal block only when a torrent is in it', () => {
+    const blocks = groupByPhase([torrent('One', { goalPhase: 'noGoal' })]);
+    expect(blocks.map((b) => b.key)).toContain('noGoal');
   });
 });
 

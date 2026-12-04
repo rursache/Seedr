@@ -6,7 +6,7 @@ import { useTorrentSort } from './useTorrentSort';
 import { useCollapsedGroups } from './useCollapsedGroups';
 import TorrentListHeader from './TorrentListHeader.vue';
 import TorrentListEmpty from './TorrentListEmpty.vue';
-import TorrentGroup from './TorrentGroup.vue';
+import PhaseBlock from './PhaseBlock.vue';
 
 const store = useSeedrStore();
 const { sortField, sortDir, toggleSort } = useTorrentSort();
@@ -23,34 +23,38 @@ const visibleTorrents = computed(() =>
   )
 );
 
-const groups = computed(() => groupByPhase(visibleTorrents.value));
+const blocks = computed(() => groupByPhase(visibleTorrents.value));
+const empty = computed(() => store.torrents.length === 0 || visibleTorrents.value.length === 0);
 </script>
 
 <template>
-  <div class="bg-surface-raised rounded-xl border border-line-subtle">
+  <div v-if="empty" class="bg-surface-raised rounded-xl border border-line-subtle">
     <TorrentListHeader
       v-model:search="search"
-      :count="store.torrents.length"
+      title="Torrents"
+      :total="store.torrents.length"
+      :controls="true"
       :sort-field="sortField"
       :sort-dir="sortDir"
       @sort="toggleSort"
     />
+    <TorrentListEmpty :search="search" />
+  </div>
 
-    <TorrentListEmpty
-      v-if="store.torrents.length === 0 || visibleTorrents.length === 0"
-      :search="search"
-    />
-
-    <div v-else>
-      <TorrentGroup
-        v-for="(group, gi) in groups"
-        :key="group.key"
-        :group="group"
-        :first="gi === 0"
-        :collapsed="isCollapsed(group.key)"
-        :show-file-name="showFileName"
-        @toggle="toggle(group.key)"
+  <div v-else class="space-y-6">
+    <div v-for="(block, bi) in blocks" :key="block.key" class="bg-surface-raised rounded-xl border border-line-subtle">
+      <TorrentListHeader
+        v-model:search="search"
+        :title="block.name"
+        :subtitle="block.subtitle"
+        :count="block.count"
+        :total="store.torrents.length"
+        :controls="bi === 0"
+        :sort-field="sortField"
+        :sort-dir="sortDir"
+        @sort="toggleSort"
       />
+      <PhaseBlock :block="block" :show-file-name="showFileName" :is-collapsed="isCollapsed" @toggle="toggle" />
     </div>
   </div>
 </template>
