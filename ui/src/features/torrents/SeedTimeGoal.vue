@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import GoalEditor from '@/components/ui/GoalEditor.vue';
 import { useSeedrStore, type TorrentInfo } from '@/stores/seedr';
+import { formatDuration } from '@/utils/format';
 import { formatSeedTimeGoal, parseSeedTimeGoal, seedTimeGoalInput } from './seed-time-goal';
 
 const props = defineProps<{ torrent: TorrentInfo }>();
@@ -9,7 +10,8 @@ const store = useSeedrStore();
 
 <template>
   <GoalEditor
-    label="Seed goal"
+    label="Seeding"
+    :current="formatDuration(torrent.seedTime)"
     :display="formatSeedTimeGoal(torrent.seedTimeTarget)"
     :overridden="torrent.seedTimeOverridden"
     :initial-input="seedTimeGoalInput(torrent.seedTimeTarget)"

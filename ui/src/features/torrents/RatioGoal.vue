@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import GoalEditor from '@/components/ui/GoalEditor.vue';
 import { useSeedrStore, type TorrentInfo } from '@/stores/seedr';
-import { formatRatioGoal, parseRatioGoal, ratioGoalInput } from './ratio-goal';
+import { formatRatio, formatRatioGoal, parseRatioGoal, ratioGoalInput } from './ratio-goal';
 
 const props = defineProps<{ torrent: TorrentInfo }>();
 const store = useSeedrStore();
@@ -9,7 +9,8 @@ const store = useSeedrStore();
 
 <template>
   <GoalEditor
-    label="Goal"
+    label="Ratio"
+    :current="formatRatio(torrent.uploaded, torrent.size)"
     :display="formatRatioGoal(torrent.ratioTarget)"
     :overridden="torrent.ratioTargetOverridden"
     :initial-input="ratioGoalInput(torrent.ratioTarget)"

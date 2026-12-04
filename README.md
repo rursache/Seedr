@@ -63,3 +63,7 @@ La liste n'est plus groupée par tracker mais en blocs selon l'avancement des ob
 ### Raccourcis de liste blanche et liste noire
 
 Chaque ligne affiche le nom de son tracker avec deux raccourcis : un clic ajoute l'hôte du tracker à la liste blanche ou à la liste noire des Settings (et le retire de l'autre liste), un nouveau clic sur le raccourci actif le retire.
+
+### Ratio et temps de seed regroupés
+
+Chaque ligne affiche **Ratio: actuel / objectif** et **Seeding: actuel / objectif** pour gagner de la place. Un clic sur l'objectif permet toujours de le remplacer pour ce torrent.

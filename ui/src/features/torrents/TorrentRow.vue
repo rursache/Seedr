@@ -7,7 +7,6 @@ import { getTorrentStatusBadge } from './torrent-status';
 import RatioGoal from './RatioGoal.vue';
 import SeedTimeGoal from './SeedTimeGoal.vue';
 import TrackerShortcuts from './TrackerShortcuts.vue';
-import { formatRatio } from './ratio-goal';
 
 const props = defineProps<{ torrent: TorrentInfo; showFileName: boolean }>();
 
@@ -67,9 +66,7 @@ function announce() {
         <span class="text-info-accent">{{ torrent.seeding && !torrent.completed ? formatSpeed(torrent.uploadRate || 0) : '--' }}</span>
         <span title="Local simulated upload">Local: {{ formatBytes(torrent.uploaded) }}</span>
         <span class="hidden sm:inline text-content-faint" title="Reported to tracker">Reported: {{ formatBytes(torrent.reportedUploaded) }}</span>
-        <span title="Local simulated upload divided by size">Ratio: {{ formatRatio(torrent.uploaded, torrent.size) }}</span>
         <RatioGoal :torrent="torrent" />
-        <span title="Time spent seeding">Seeded: {{ formatDuration(torrent.seedTime) }}</span>
         <SeedTimeGoal :torrent="torrent" />
         <span v-if="torrent.deletesAt !== null" class="text-danger-accent" title="Deleted automatically after its goal, see Settings">
           Deletes in {{ formatDuration(Math.max(0, torrent.deletesAt - Date.now())) }}
