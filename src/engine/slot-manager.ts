@@ -1,7 +1,7 @@
 import type { AnnounceEvent, TorrentRuntimeState } from '../types/index.js';
 import { createLogger } from '../shared/logger.js';
 import { isRotationEligible } from './eligibility.js';
-import { isGoalReached, meetsMinSeedTime } from './seed-goals.js';
+import { isGoalReached, seedTimeReached } from './seed-goals.js';
 import type { SeedContext } from './seed-context.js';
 
 const logger = createLogger('slot-manager');
@@ -87,7 +87,7 @@ export function activateNextQueued(ctx: SeedContext): void {
 
 export function activateTorrentsOwingSeedTime(ctx: SeedContext): void {
   for (const [hash, torrent] of ctx.torrents) {
-    if (!torrent.active && torrent.completed && !meetsMinSeedTime(ctx.config, torrent)) {
+    if (!torrent.active && torrent.completed && !seedTimeReached(ctx.config, torrent)) {
       activateTorrent(ctx, hash);
     }
   }

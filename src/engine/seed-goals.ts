@@ -1,33 +1,37 @@
 import type { AppConfig, TorrentRuntimeState } from '../types/index.js';
 import { checkRatioTarget } from './eligibility.js';
-import { resolveSeedTimeLimits } from './seed-time-target.js';
+import { resolveRatioTarget } from './ratio-target.js';
+import { resolveSeedTimeTarget } from './seed-time-target.js';
 
 const HOUR_MS = 60 * 60 * 1000;
 
-export type CompletionReason = 'ratio' | 'maxSeedTime';
+export type CompletionReason = 'ratio' | 'seedTime';
 
 export function seedTimeOf(torrent: TorrentRuntimeState): number {
   return torrent.seedState.seedTime ?? 0;
 }
 
-export function reachedMaxSeedTime(config: AppConfig, torrent: TorrentRuntimeState): boolean {
-  const { maxSeedTime } = resolveSeedTimeLimits(config, torrent.seedState);
-  return maxSeedTime >= 0 && seedTimeOf(torrent) >= maxSeedTime * HOUR_MS;
+function hasRatioGoal(config: AppConfig, torrent: TorrentRuntimeState): boolean {
+  return resolveRatioTarget(config, torrent.seedState) !== null;
 }
 
-export function meetsMinSeedTime(config: AppConfig, torrent: TorrentRuntimeState): boolean {
-  const { minSeedTime } = resolveSeedTimeLimits(config, torrent.seedState);
-  return minSeedTime <= 0 || seedTimeOf(torrent) >= minSeedTime * HOUR_MS;
+function hasSeedTimeGoal(config: AppConfig, torrent: TorrentRuntimeState): boolean {
+  return resolveSeedTimeTarget(config, torrent.seedState) !== null;
+}
+
+export function seedTimeReached(config: AppConfig, torrent: TorrentRuntimeState): boolean {
+  const target = resolveSeedTimeTarget(config, torrent.seedState);
+  return target === null || seedTimeOf(torrent) >= target * HOUR_MS;
 }
 
 export function completionReason(config: AppConfig, torrent: TorrentRuntimeState): CompletionReason | null {
-  if (checkRatioTarget(config, torrent)) return 'ratio';
-  if (reachedMaxSeedTime(config, torrent)) return 'maxSeedTime';
+  if (hasRatioGoal(config, torrent)) return checkRatioTarget(config, torrent) ? 'ratio' : null;
+  if (hasSeedTimeGoal(config, torrent) && seedTimeReached(config, torrent)) return 'seedTime';
   return null;
 }
 
 export function isGoalReached(config: AppConfig, torrent: TorrentRuntimeState): boolean {
-  return torrent.completed && meetsMinSeedTime(config, torrent);
+  return torrent.completed && seedTimeReached(config, torrent);
 }
 
 export function syncGoalReached(config: AppConfig, torrent: TorrentRuntimeState, now: number): void {

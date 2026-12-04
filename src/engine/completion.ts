@@ -7,7 +7,7 @@ const logger = createLogger('completion');
 
 const REASON_TEXT: Record<CompletionReason, string> = {
   ratio: 'Ratio target reached',
-  maxSeedTime: 'Max seed time reached',
+  seedTime: 'Seed time reached',
 };
 
 export function setCompleted(ctx: SeedContext, hash: string, completed: boolean, now = Date.now()): boolean {

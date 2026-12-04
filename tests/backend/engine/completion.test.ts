@@ -57,8 +57,8 @@ describe('setCompleted', () => {
 });
 
 describe('refreshCompletion', () => {
-  it('completes a torrent on max seed time even below its ratio target', () => {
-    const { ctx, events, add } = setup({ minRatioTarget: 5, maxRatioTarget: 5, maxSeedTime: 48 });
+  it('completes on seed time alone when the torrent has no ratio goal', () => {
+    const { ctx, events, add } = setup({ minSeedTime: 48, maxSeedTime: 48 });
     const { torrent, hash } = add('a');
     torrent.seedState.seedTime = 48 * HOUR;
 
@@ -67,8 +67,18 @@ describe('refreshCompletion', () => {
     expect(torrent.completed).toBe(true);
     expect(torrent.seedState.goalReachedAt).toBe(1000);
     expect(events).toEqual([
-      ['torrent:completed', { infoHash: hash, name: 'torrent-a', reason: 'Max seed time reached' }],
+      ['torrent:completed', { infoHash: hash, name: 'torrent-a', reason: 'Seed time reached' }],
     ]);
+  });
+
+  it('keeps uploading past its seed time until a ratio goal is also reached', () => {
+    const { ctx, add } = setup({ minRatioTarget: 5, maxRatioTarget: 5, minSeedTime: 48, maxSeedTime: 48 });
+    const { torrent, hash } = add('a');
+    torrent.seedState.seedTime = 100 * HOUR;
+
+    refreshCompletion(ctx, hash);
+
+    expect(torrent.completed).toBe(false);
   });
 
   it('leaves a torrent alone while neither goal is reached', () => {

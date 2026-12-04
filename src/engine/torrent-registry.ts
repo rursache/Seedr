@@ -10,6 +10,7 @@ import { createLogger } from '../shared/logger.js';
 import { parseTorrentFile, infoHashToHex } from '../torrents/torrent-parser.js';
 import { createEmulatorState } from '../emulation/identity.js';
 import { rollRatio } from './ratio-target.js';
+import { rollSeedTime } from './seed-time-target.js';
 import { activateNextQueued, getSlotOccupyingTorrents } from './slot-manager.js';
 import type { SeedContext } from './seed-context.js';
 
@@ -42,6 +43,7 @@ export function addTorrent(ctx: SeedContext, filePath: string): boolean {
 
     const seedState = ctx.state.torrents[hexHash] || newSeedState(hexHash);
     seedState.ratioRoll ??= rollRatio();
+    seedState.seedTimeRoll ??= rollSeedTime();
 
     const emulatorState = createEmulatorState(ctx.profile);
     const { peerId, key } = emulatorState;
@@ -125,7 +127,7 @@ export async function removeTorrent(
 }
 
 function newSeedState(hexHash: string): TorrentSeedState {
-  return { infoHash: hexHash, uploaded: 0, downloaded: 0, lastAnnounce: 0, announceCount: 0, ratioRoll: rollRatio() };
+  return { infoHash: hexHash, uploaded: 0, downloaded: 0, lastAnnounce: 0, announceCount: 0, ratioRoll: rollRatio(), seedTimeRoll: rollSeedTime() };
 }
 
 export function findTorrentByPath(ctx: SeedContext, filePath: string): string | null {

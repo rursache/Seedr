@@ -71,6 +71,7 @@ export function makeSeedState(overrides: Partial<TorrentSeedState> = {}): Torren
     lastAnnounce: 0,
     announceCount: 0,
     ratioRoll: 0.5,
+    seedTimeRoll: 0.5,
     ...overrides,
   };
 }
@@ -115,6 +116,7 @@ export function makeTorrent(overrides: Partial<TorrentRuntimeState> = {}): Torre
       lastAnnounce: 0,
       announceCount: 0,
       ratioRoll: 0.5,
+      seedTimeRoll: 0.5,
     },
     peerId: Buffer.alloc(20),
     key: 'old-key',

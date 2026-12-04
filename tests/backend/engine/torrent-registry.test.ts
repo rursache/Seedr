@@ -129,11 +129,12 @@ describe('addTorrent', () => {
     expect(torrent.announceCount).toBe(9);
   });
 
-  it('keeps a persisted ratio roll and draws one for state saved without it', () => {
+  it('keeps persisted ratio and seed time rolls and draws them for state saved without them', () => {
     const { ctx } = setup();
-    ctx.state.torrents[hashOf('a')] = makeSeedState({ infoHash: hashOf('a'), ratioRoll: 0.25 });
+    ctx.state.torrents[hashOf('a')] = makeSeedState({ infoHash: hashOf('a'), ratioRoll: 0.25, seedTimeRoll: 0.75 });
     const legacy = makeSeedState({ infoHash: hashOf('b') }) as Partial<TorrentSeedState>;
     delete legacy.ratioRoll;
+    delete legacy.seedTimeRoll;
     ctx.state.torrents[hashOf('b')] = legacy as TorrentSeedState;
 
     addTorrent(ctx, '/torrents/a.torrent');
@@ -141,10 +142,13 @@ describe('addTorrent', () => {
     addTorrent(ctx, '/torrents/c.torrent');
 
     expect(ctx.torrents.get(hashOf('a'))!.seedState.ratioRoll).toBe(0.25);
+    expect(ctx.torrents.get(hashOf('a'))!.seedState.seedTimeRoll).toBe(0.75);
     for (const id of ['b', 'c']) {
-      const roll = ctx.torrents.get(hashOf(id))!.seedState.ratioRoll;
-      expect(roll).toBeGreaterThanOrEqual(0);
-      expect(roll).toBeLessThan(1);
+      const { ratioRoll, seedTimeRoll } = ctx.torrents.get(hashOf(id))!.seedState;
+      for (const roll of [ratioRoll, seedTimeRoll]) {
+        expect(roll).toBeGreaterThanOrEqual(0);
+        expect(roll).toBeLessThan(1);
+      }
     }
   });
 

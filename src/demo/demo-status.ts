@@ -37,6 +37,7 @@ function buildTorrentState(mock: MockTorrent, index: number): TorrentStatusView 
       lastAnnounce: Date.now() - (index * 120_000),
       announceCount: mock.announceCount,
       ratioRoll: (index % 5) / 4,
+      seedTimeRoll: (index % 3) / 2,
       seedTime: mock.announceCount * DEMO_ANNOUNCE_INTERVAL_MS,
     },
     peerId: Buffer.from(`-qB5140-${randomHex(12)}`).toString('hex'),
@@ -57,8 +58,7 @@ function buildTorrentState(mock: MockTorrent, index: number): TorrentStatusView 
     reportedUploaded: mock.reportedUploaded,
     ratioTarget: demoRatioTarget(mock, index),
     ratioTargetOverridden: index === 1,
-    minSeedTime: index === 2 ? 120 : 72,
-    maxSeedTime: index === 2 ? 120 : 168,
+    seedTimeTarget: index === 2 ? 120 : 72 + ((index % 3) / 2) * 96,
     seedTimeOverridden: index === 2,
   };
 }
@@ -117,8 +117,7 @@ export function getDemoTorrentList(): TorrentListItem[] {
     addedIndex: i,
     ratioTarget: t.ratioTarget,
     ratioTargetOverridden: t.ratioTargetOverridden,
-    minSeedTime: t.minSeedTime,
-    maxSeedTime: t.maxSeedTime,
+    seedTimeTarget: t.seedTimeTarget,
     seedTimeOverridden: t.seedTimeOverridden,
   }));
 }

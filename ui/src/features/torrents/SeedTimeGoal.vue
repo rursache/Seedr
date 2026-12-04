@@ -10,13 +10,13 @@ const store = useSeedrStore();
 <template>
   <GoalEditor
     label="Seed goal"
-    :display="formatSeedTimeGoal(torrent.minSeedTime, torrent.maxSeedTime)"
+    :display="formatSeedTimeGoal(torrent.seedTimeTarget)"
     :overridden="torrent.seedTimeOverridden"
-    :initial-input="seedTimeGoalInput(torrent.minSeedTime, torrent.maxSeedTime)"
+    :initial-input="seedTimeGoalInput(torrent.seedTimeTarget)"
     step="1"
-    input-hint="Hours this torrent seeds before it is done, -1 = no limit"
-    auto-hint="Use the min and max seed time from Settings again"
-    :edit-hint="torrent.seedTimeOverridden ? 'Seed time set for this torrent, click to edit' : 'Seed time from Settings, click to set hours for this torrent'"
+    input-hint="Hours this torrent seeds, -1 = no seed time goal"
+    auto-hint="Use the seed time picked from the Settings range again"
+    :edit-hint="torrent.seedTimeOverridden ? 'Seed time goal set for this torrent, click to edit' : 'Seed time goal picked from the Settings range, click to override'"
     :parse="parseSeedTimeGoal"
     :save="(hours) => store.setSeedTime(props.torrent.infoHash, hours)"
   />

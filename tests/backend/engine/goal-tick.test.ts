@@ -28,8 +28,8 @@ describe('tickSeedGoals', () => {
     expect(next.active).toBe(true);
   });
 
-  it('completes a torrent that hits the max seed time without reaching its ratio', () => {
-    const ctx = createTestManager({ minRatioTarget: 10, maxRatioTarget: 10, maxSeedTime: 1 });
+  it('completes a torrent without a ratio goal once it has seeded for its drawn time', () => {
+    const ctx = createTestManager({ minSeedTime: 0.5, maxSeedTime: 1.5 });
     ctx.running = true;
     const torrent = makeManagedTorrent('a', { seeding: true, lastEvent: 'started' });
     ctx.torrents.set(torrent.seedState.infoHash, torrent);
