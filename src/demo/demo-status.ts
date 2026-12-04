@@ -61,6 +61,8 @@ function buildTorrentState(mock: MockTorrent, index: number): TorrentStatusView 
     seedTimeTarget: index === 2 ? 120 : 72 + ((index % 3) / 2) * 96,
     seedTimeOverridden: index === 2,
     skippedPublic: false,
+    goalReached: mock.completed && index !== 2,
+    deletesAt: mock.completed && index !== 2 ? Date.now() + 2.5 * 86_400_000 : null,
     privacyOverride: null,
   };
 }
@@ -122,6 +124,8 @@ export function getDemoTorrentList(): TorrentListItem[] {
     seedTimeTarget: t.seedTimeTarget,
     seedTimeOverridden: t.seedTimeOverridden,
     skippedPublic: t.skippedPublic,
+    goalReached: t.goalReached,
+    deletesAt: t.deletesAt,
     privacyOverride: t.privacyOverride,
   }));
 }

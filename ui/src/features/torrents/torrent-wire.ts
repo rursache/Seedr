@@ -24,6 +24,8 @@ export function fromWire(t: TorrentStatusWire, index: number): TorrentInfo {
     seedTimeTarget: t.seedTimeTarget ?? null,
     seedTimeOverridden: t.seedTimeOverridden ?? false,
     skippedPublic: t.skippedPublic ?? false,
+    goalReached: t.goalReached ?? false,
+    deletesAt: t.deletesAt ?? null,
     privacyOverride: t.privacyOverride ?? null,
   };
 }

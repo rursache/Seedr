@@ -49,7 +49,7 @@ function announce() {
         class="text-base font-medium text-content truncate"
         :title="showFileName ? torrent.name : torrent.fileName"
       >{{ showFileName ? torrent.fileName : torrent.name }}</div>
-      <span class="text-xs px-2 py-0.5 rounded shrink-0" :class="status.class">
+      <span class="text-xs px-2 py-0.5 rounded shrink-0" :class="status.class" :title="status.title">
         {{ status.label }}
       </span>
     </div>
@@ -69,6 +69,9 @@ function announce() {
         <RatioGoal :torrent="torrent" />
         <span title="Time spent seeding">Seeded: {{ formatDuration(torrent.seedTime) }}</span>
         <SeedTimeGoal :torrent="torrent" />
+        <span v-if="torrent.deletesAt !== null" class="text-danger-accent" title="Deleted automatically after its goal, see Settings">
+          Deletes in {{ formatDuration(Math.max(0, torrent.deletesAt - Date.now())) }}
+        </span>
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <button

@@ -23,6 +23,8 @@ export interface TorrentInfo {
   seedTimeTarget: number | null;
   seedTimeOverridden: boolean;
   skippedPublic: boolean;
+  goalReached: boolean;
+  deletesAt: number | null;
   privacyOverride: PrivacyOverride | null;
 }
 
@@ -44,6 +46,8 @@ export interface TorrentStatusWire {
   seedTimeTarget?: number | null;
   seedTimeOverridden?: boolean;
   skippedPublic?: boolean;
+  goalReached?: boolean;
+  deletesAt?: number | null;
   privacyOverride?: PrivacyOverride | null;
 }
 

@@ -23,6 +23,8 @@ export interface TorrentListItem {
   seedTimeTarget: number | null;
   seedTimeOverridden: boolean;
   skippedPublic: boolean;
+  goalReached: boolean;
+  deletesAt: number | null;
   privacyOverride: 'private' | 'public' | null;
 }
 
@@ -36,6 +38,8 @@ export interface TorrentStatusView extends Omit<TorrentRuntimeState, 'meta' | 'p
   seedTimeTarget: number | null;
   seedTimeOverridden: boolean;
   skippedPublic: boolean;
+  goalReached: boolean;
+  deletesAt: number | null;
   privacyOverride: 'private' | 'public' | null;
 }
 

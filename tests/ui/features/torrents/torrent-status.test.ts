@@ -80,3 +80,10 @@ describe('getTorrentStatusBadge for public torrents', () => {
     expect(badge.label).toBe('Public');
   });
 });
+
+describe('getTorrentStatusBadge for finished torrents', () => {
+  it('tells a torrent still announcing for its seed goal apart from a fully done one', () => {
+    expect(getTorrentStatusBadge(makeTorrent({ active: true, completed: true }), true, false).label).toBe('Ratio met');
+    expect(getTorrentStatusBadge(makeTorrent({ completed: true, goalReached: true }), true, false).label).toBe('Completed');
+  });
+});

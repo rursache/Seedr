@@ -7,7 +7,7 @@ export type EligibilityRules = Pick<
 
 export type EligibilityInput = Pick<TorrentInfo, 'completed' | 'seeders' | 'leechers'>;
 
-export type StatusInput = Pick<TorrentInfo, 'seeding' | 'completed' | 'consecutiveFailures'>;
+export type StatusInput = Pick<TorrentInfo, 'seeding' | 'completed' | 'consecutiveFailures' | 'goalReached'>;
 
 export function isEligible(t: EligibilityInput, rules: EligibilityRules | null | undefined): boolean {
   if (!rules) return true;
@@ -20,8 +20,9 @@ export function isEligible(t: EligibilityInput, rules: EligibilityRules | null |
 }
 
 export function hasStatus(t: StatusInput, status: TorrentStatus, eligible: boolean): boolean {
-  if (status === 'seeding') return t.seeding && eligible;
+  const ratioMet = t.completed && !t.goalReached;
+  if (status === 'seeding') return t.seeding && (eligible || ratioMet);
   if (status === 'waiting') return t.seeding && !eligible && !t.completed;
   if (status === 'error') return t.consecutiveFailures > 0 && !t.seeding;
-  return t.completed;
+  return t.goalReached;
 }

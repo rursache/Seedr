@@ -25,7 +25,7 @@ describe('Seedr store counts and status filter', () => {
       wireTorrent('Active', 'a', { seeders: 4, leechers: 3, active: true, seeding: true }),
       wireTorrent('Waiting', 'b', { seeders: 0, leechers: 0, active: false, seeding: true, lastFailureTransient: true }),
       wireTorrent('Errored', 'c', { seeders: 2, leechers: 2, active: false, consecutiveFailures: 2 }),
-      wireTorrent('Completed', 'd', { seeders: 2, leechers: 2, active: false, seeding: true, completed: true }),
+      wireTorrent('Completed', 'd', { seeders: 2, leechers: 2, active: false, seeding: true, completed: true, goalReached: true }),
     ]));
 
     expect(store.activeCount).toBe(1);
@@ -65,7 +65,7 @@ describe('Seedr store counts and status filter', () => {
       wireTorrent('Seeding', 'a', { seeders: 5, leechers: 5, seeding: true }),
       wireTorrent('Waiting', 'b', { seeders: 0, leechers: 0, seeding: true, lastFailureTransient: true }),
       wireTorrent('Errored', 'c', { consecutiveFailures: 3 }),
-      wireTorrent('Done', 'd', { seeding: true, completed: true }),
+      wireTorrent('Done', 'd', { seeding: true, completed: true, goalReached: true }),
     ]));
 
     const named = (n: string) => store.torrents.find((t) => t.name === n)!;

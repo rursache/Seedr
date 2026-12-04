@@ -40,7 +40,12 @@ describe('isEligible', () => {
 });
 
 describe('hasStatus', () => {
-  const t = (seeding: boolean, completed = false, consecutiveFailures = 0) => ({ seeding, completed, consecutiveFailures });
+  const t = (seeding: boolean, completed = false, consecutiveFailures = 0, goalReached = completed) => ({
+    seeding,
+    completed,
+    consecutiveFailures,
+    goalReached,
+  });
 
   it('splits seeding torrents into seeding and waiting by eligibility', () => {
     expect(hasStatus(t(true), 'seeding', true)).toBe(true);
@@ -52,6 +57,12 @@ describe('hasStatus', () => {
   it('does not count a completed torrent as waiting', () => {
     expect(hasStatus(t(true, true), 'waiting', false)).toBe(false);
     expect(hasStatus(t(true, true), 'completed', false)).toBe(true);
+  });
+
+  it('counts a torrent that met its ratio but still owes seed time as seeding, not completed', () => {
+    const ratioMet = t(true, true, 0, false);
+    expect(hasStatus(ratioMet, 'seeding', false)).toBe(true);
+    expect(hasStatus(ratioMet, 'completed', false)).toBe(false);
   });
 
   it('reports failures as errors only while the torrent is not seeding', () => {

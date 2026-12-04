@@ -122,3 +122,18 @@ describe('ratio goal in the status payloads', () => {
   });
 });
 
+
+describe('goal state in the status payloads', () => {
+  it('separates ratio met from goal reached and shows when a finished torrent will be deleted', () => {
+    const { ctx, torrent } = setup(true);
+    ctx.config = { ...ctx.config, minSeedTime: 31, maxSeedTime: 31, deleteCompletedAfterDays: 2 };
+    torrent.completed = true;
+    torrent.seedState.seedTime = 8 * 60 * 60 * 1000;
+
+    expect(buildTorrentList(ctx)[0]).toMatchObject({ goalReached: false, deletesAt: null });
+
+    torrent.seedState.seedTime = 31 * 60 * 60 * 1000;
+    torrent.seedState.goalReachedAt = 1000;
+    expect(buildTorrentList(ctx)[0]).toMatchObject({ goalReached: true, deletesAt: 1000 + 2 * 86_400_000 });
+  });
+});
