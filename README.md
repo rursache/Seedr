@@ -1,262 +1,65 @@
-# Seedr
+# Seedr (fork)
 
 <img src="assets/logo.svg" alt="logo" width="150">
 
-BitTorrent ratio master - emulates BT clients and reports simulated upload to private trackers.
+Ce dépôt est un fork personnel de [Seedr](https://github.com/rursache/Seedr) par [rursache](https://github.com/rursache).
 
-Inspired by [JOAL](https://github.com/anthonyraymond/joal), built from scratch with TypeScript and Vue.js.
+Pour tout ce qui concerne le projet lui-même (fonctionnement, installation, configuration, variables d'environnement, profils de clients, thèmes, API, avertissements d'usage), référez-vous au [README du projet original](https://github.com/rursache/Seedr#readme). Ce fichier ne décrit que les changements apportés dans ce fork.
 
-![screenshot](assets/screenshot.jpg)
+## Image Docker
 
-## How It Works
+Le fork publie sa propre image. Pour l'utiliser, remplacez l'image d'origine par celle-ci dans `docker-compose.yml` ou dans votre commande `docker run` :
 
-Seedr loads `.torrent` files, connects to their trackers, and announces simulated upload data - without actually downloading or uploading any content. It emulates real BitTorrent clients (qBittorrent, Deluge, Transmission, uTorrent, BitTorrent) by replicating their exact announce behavior: peer IDs, key generation, URL encoding, headers, and query parameter ordering.
-
-**Key features:**
-- 5 built-in client profiles with accurate protocol emulation
-- HTTP and UDP (BEP-15) tracker support with automatic failover
-- Bandwidth simulation with weighted distribution and jitter
-- Real-time web dashboard with drag-and-drop torrent upload
-- Port reachability checker via [check-host.net](https://check-host.net)
-- Docker support with persistent data volume
-- Configurable upload ratio targets, simultaneous seed limits, and more
-
-## Is It Safe?
-
-Yes. But like anything in life, don't abuse it. Don't upload thousands of torrents simultaneously with unrealistic upload speeds like 2 GB/s. While trackers can't tell the difference between Seedr and qBittorrent traffic, they can detect when someone's uploading content they never actually downloaded at speeds that are physically impossible for their connection.
-
-## Quick Start
-
-### Docker (recommended)
-
-```bash
-mkdir seedr && cd seedr
-curl -O https://raw.githubusercontent.com/rursache/Seedr/master/docker-compose.yml
-docker compose up -d
+```yaml
+image: ghcr.io/bobthebignose/seedr:latest
 ```
 
-The web UI is available at `http://localhost:8080`. Drop `.torrent` files into the `data/torrents/` directory or upload via the dashboard.
+Tout le reste de l'installation est identique au projet original.
 
-That directory is the source of truth and is rescanned on every start, so removing a torrent from the dashboard deletes its `.torrent` file. The Remove button asks for confirmation first.
+## Changements dans ce fork
 
-### Docker manual
+### Objectif de ratio tiré entre un minimum et un maximum
 
-```bash
-docker run -d \
-  --name seedr \
-  -p 8080:8080 \
-  -p 49152:49152 \
-  -v ./data:/data \
-  ghcr.io/rursache/seedr:latest
-```
+- Le réglage unique d'objectif de ratio est remplacé par une plage **Min Ratio / Max Ratio** dans les Settings
+- Chaque torrent tire son propre objectif dans cette plage au moment où il est ajouté, pour que les torrents ne s'arrêtent pas tous au même ratio. Le tirage est conservé dans `state.json`, donc l'objectif ne change pas au redémarrage, et il se déplace proportionnellement si la plage est modifiée
+- Mettre la même valeur en min et max donne un objectif fixe, -1 des deux côtés désactive l'objectif de ratio
+- L'objectif peut être remplacé torrent par torrent en cliquant dessus dans la liste (-1 = illimité), et le bouton Auto revient à la plage
+- Un ancien `config.json` avec `uploadRatioTarget` est migré automatiquement vers une plage fixe
 
-### Production build
+### Objectif de temps de seed tiré de la même façon
 
-```bash
-npm run build && npm start
-```
+- Nouvelle plage **Min Seed Time / Max Seed Time** (en heures) dans les Settings, qui fonctionne comme le ratio : chaque torrent tire son objectif dans la plage à l'ajout, le tirage est conservé, -1 sur une borne rend l'autre fixe et -1 des deux côtés désactive l'objectif
+- L'objectif peut aussi être remplacé torrent par torrent depuis sa ligne
+- Le temps de seed n'avance que lorsque le torrent est actif et que sa dernière annonce a réussi
 
-To preview the UI with mock data (no real network activity):
+### Torrent terminé seulement quand les deux objectifs sont atteints
 
-```bash
-npm run build && npm start -- --demo
-```
+- Un torrent qui atteint son ratio ne reçoit plus de bande passante (le ratio ne dépasse donc pas l'objectif), mais il continue d'annoncer jusqu'à atteindre son temps de seed, pour éviter un hit and run sur les trackers privés. Il est alors affiché **Ratio met**
+- Le badge **Completed** n'apparaît que lorsque le ratio et le temps de seed sont tous deux atteints
 
-### Local development
+### Suppression automatique après la fin
 
-Requires Node.js 26+.
+- Nouveau réglage **Delete After Goal Reached** (en jours) : un torrent terminé est supprimé (annonce `stopped`, retrait de la liste et suppression du fichier `.torrent`) X jours après avoir atteint ses objectifs. -1 désactive la suppression
+- La ligne du torrent indique quand la suppression aura lieu (**Deletes in ...**)
 
-```bash
-# Install dependencies
-npm install
-cd ui && npm install && cd ..
+### Seed des torrents privés uniquement
 
-# Start the backend (hot reload)
-npm run dev
+- Seuls les torrents privés sont annoncés. Un torrent est privé si son fichier porte le drapeau `private=1` (BEP 27) ou si l'un de ses trackers figure dans la liste blanche
+- Nouvelle section **Settings > Private Trackers** avec une liste blanche (trackers considérés comme privés) et une liste noire (trackers considérés comme publics, prioritaire sur le drapeau et la liste blanche). Un domaine couvre aussi ses sous-domaines
+- Un torrent public est ajouté inactif avec le badge **Public** : il n'est jamais annoncé et le délai de suppression automatique démarre immédiatement
+- Le bouton **Seed anyway** sur la ligne d'un torrent public force son seed malgré tout
 
-# In another terminal, start the frontend dev server
-cd ui && npm run dev
-```
+### Liste des torrents groupée par état d'objectif
 
-The backend runs on port `8080` with hot reload. The Vite frontend dev server proxies `/api` and `/socket.io` to the backend.
+La liste n'est plus groupée par tracker mais en blocs selon l'avancement des objectifs :
 
-## Port Forwarding
+- **Seeding (Ratio + Seeding Time)** : ratio et temps de seed encore à atteindre
+- **Seeding (Ratio)** : temps de seed atteint, ratio encore à atteindre
+- **Seeding (Seeding Time)** : ratio atteint, le torrent annonce sans upload jusqu'à son temps de seed
+- **Seeding (No Goal)** : affiché seulement si un torrent n'a aucun objectif
+- **Completed** : les deux objectifs sont atteints, avec le compte à rebours de suppression si un délai est réglé
+- **Excluded** : tracker public ou en liste noire, jamais annoncé
 
-The BitTorrent port (default `49152`) is the port that trackers and peers use to verify your client is reachable. This is the port you need to forward on your router/firewall, not the web UI port. The web UI port (`8080`) should stay local and not be exposed to the internet. If you really want to expose the WebUI port as well, make sure to enable auth!
+### Raccourcis de liste blanche et liste noire
 
-## IPv6
-
-Seedr looks up your public IPv6 address, sends it to trackers when the client profile does (the Transmission profile includes it in announces, like the real client), and the dashboard shows it behind the IPv4 / IPv6 toggle on the External IP card. Docker's default bridge network has no IPv6, so inside a container Seedr only sees IPv4 unless the container can reach the internet over IPv6:
-
-- the simplest option is host networking, which also makes the port mappings unnecessary: replace `network_mode: bridge` and `ports:` in `docker-compose.yml` with `network_mode: host` (Linux hosts only)
-- or keep bridge networking and enable IPv6 for it, by turning on `ipv6` in the Docker daemon config (`/etc/docker/daemon.json`) and giving the compose network `enable_ipv6: true` with an IPv6 subnet
-
-The IPv6 address is resolved when seeding starts and every 90 minutes after that
-
-## Configuration
-
-All configuration is managed through the web UI Settings panel. Settings are persisted to `data/config.json`.
-
-| Setting | Default | Description |
-|---------|---------|-------------|
-| Client Profile | first available qBittorrent profile | Which BT client to emulate |
-| Port | 49152 | Listening port announced to trackers |
-| Min Upload Rate | 100 KB/s | Minimum simulated upload speed |
-| Max Upload Rate | 500 KB/s | Maximum simulated upload speed |
-| Max Active Torrents | -1 (all) | How many torrents to seed at once (-1 = unlimited) |
-| Seed Rotation Interval | 15 | Minutes between rotating active torrents when Max Active Torrents is limited |
-| Min / Max Ratio Target | -1 (unlimited) | Each torrent gets its own ratio goal picked at random between min and max, so torrents do not all stop at the same ratio. A torrent that reaches its goal is marked completed; it keeps announcing but stops simulated upload. Set both to the same value for a fixed goal, or both to -1 to never complete by ratio. Each torrent row shows its current ratio and goal; click the goal to override it for that torrent (-1 = unlimited) or press Auto to go back to the range |
-| Min Leechers | 1 | Only report upload when this many leechers are present |
-| Min Seeders | 1 | Only report upload when this many seeders are present |
-| Keep With Zero Leechers | true | Keep seeding torrents that have no leechers |
-| Skip If No Peers | true | Don't report upload if no peers are connected |
-| Show Filename | true | Show .torrent filename instead of torrent title in the UI |
-| Theme | midnight | One of ten UI themes (see [Themes](#themes)) |
-| Color Style | auto | Whether the theme renders light or dark, or follows the OS (auto) |
-
-The following UI preferences are saved in the browser (localStorage) and not in `config.json`:
-
-| Setting | Default | Description |
-|---------|---------|-------------|
-| Sort Field | name | Sort torrent list by name or added order |
-| Sort Direction | asc | Sort direction (ascending or descending) |
-
-## Environment Variables
-
-| Variable | Default | Description |
-|----------|---------|-------------|
-| `PUID` | `1000` | User ID to run as (for volume permissions, optional) |
-| `PGID` | `1000` | Group ID to run as (for volume permissions, optional) |
-| `HOST` | `0.0.0.0` | Bind address for the web UI and API |
-| `WEB_PORT` | `8080` | Web UI and API port |
-| `USERNAME` | *(unset)* | Username for web UI authentication (optional) |
-| `PASSWORD` | *(unset)* | Password for web UI authentication (optional) |
-| `DATA_DIR` | `data` | Root directory for config, state, torrents, and client profiles |
-| `CLIENTS_DIR` | `$DATA_DIR/clients` | Directory containing `.client` profile files |
-| `TORRENTS_DIR` | `$DATA_DIR/torrents` | Directory for `.torrent` files (watched for changes) |
-| `LOG_LEVEL` | `info` | Log level (debug, info, warn, error) |
-| `NODE_ENV` | *(unset)* | Set to `production` to disable pretty-printed logs (the Docker image sets this) |
-| `container` | *(unset)* | Set by some container runtimes; forces polling for the torrents directory watcher |
-
-Directory variables (`DATA_DIR`, `CLIENTS_DIR`, `TORRENTS_DIR`) and the auth variables are read once at startup, so changing them requires a restart.
-
-`container` is normally set by the container runtime itself, not by hand. Seedr also detects Docker via `/.dockerenv`; either signal switches the file watcher to polling, which is needed for bind-mounted volumes where inotify events don't propagate.
-
-
-## Authentication
-
-The web UI and API have **no authentication by default** - this is intentional since Seedr is designed to run locally or in Docker with only the BitTorrent port exposed to the internet.
-
-To enable optional Basic Auth, set both `USERNAME` and `PASSWORD`:
-
-```bash
-# Docker Compose - add to the environment section in docker-compose.yml
-environment:
-  USERNAME: admin
-  PASSWORD: changeme
-
-# Docker manual
-docker run -d --name seedr -p 8080:8080 -v ./data:/data \
-  -e USERNAME=admin -e PASSWORD=changeme \
-  ghcr.io/rursache/seedr:latest
-
-# Local
-USERNAME=admin PASSWORD=changeme npm start
-```
-
-When enabled, the browser will prompt for credentials when accessing the UI. All API endpoints and WebSocket connections are protected. If only one of the two variables is set, authentication remains disabled.
-
-## Client Profiles
-
-Seedr ships with several `.client` profile files that define how it emulates a specific BitTorrent client. Each profile controls peer ID format, key generation algorithm, URL encoding rules, HTTP headers, and query parameter ordering to match the real client's announce behavior.
-
-Profiles are stored in the `data/clients/` directory and can be selected from the Settings panel. You can also add custom profiles by placing `.client` files in that directory.
-
-On every start, the profiles bundled with the release are copied into `data/clients/`, so profiles added or corrected in an update reach existing installs. A bundled profile overwrites the copy on disk if it differs. Profiles the release does not ship are never touched, so custom ones are safe, but give a custom profile its own filename rather than editing a bundled one, or your changes will be replaced on the next start.
-
-## Themes
-
-The UI is built on semantic colour tokens rather than hardcoded colours, so a theme is a block of CSS variable overrides. Ten ship, each with a full light and dark palette:
-
-| Theme | Feel |
-|-------|------|
-| `midnight` | The default. Cool neutral slate with an emerald primary |
-| `graphite` | Neutral greys with no tint at all, a blue primary and violet info accent |
-| `frost` | Soft, low glare arctic slate with lifted dark surfaces, a muted green primary and icy cyan accents |
-| `ocean` | Deep navy surfaces, an aqua primary and indigo accents |
-| `forest` | Green tinted surfaces with mossy text, a fresh green primary and sky blue accents |
-| `dune` | Warm sand surfaces, a sage primary and indigo accents |
-| `ember` | Warm and earthy. Warm near-black surfaces, parchment text, moss-green primary, terracotta and amber accents |
-| `rose` | Plum and rose surfaces, a rose primary with a vermilion danger so errors never read as seeding |
-| `amethyst` | Violet and moody. Violet-tinted surfaces, lavender text, violet primary, rose and cyan accents |
-| `neon` | Saturated indigo night with a cyan primary and magenta accents |
-
-Tokens are grouped into surfaces (`surface`, `surface-raised`, `surface-input`, `surface-hover`), borders (`line-subtle`, `line`, `line-strong`), text tiers (`content` through `content-ghost`), a modal `scrim`, and five accents: `primary`, `danger`, `warning`, `waiting` and `info`. Each accent has steps for solid fills, coloured text and tinted badge backgrounds.
-
-Each theme is one file, so adding a theme does not grow a shared stylesheet:
-
-```
-ui/src/style.css                    entry, imports only
-ui/src/styles/tokens.css            color-scheme per colour style
-ui/src/styles/themes/midnight.css   the default, and the base the others override
-ui/src/styles/themes/<id>.css       one file per other theme
-ui/src/theme/themes.ts              registry the Settings dropdowns read from
-```
-
-To add one:
-
-1. add `ui/src/styles/themes/<id>.css` with two blocks, one per colour style: `:root[data-theme="<id>"][data-color-style="dark"]` and the same with `light`
-2. import it from `ui/src/style.css`
-3. register it in `ui/src/theme/themes.ts`
-
-Name both attributes in the selector. A bare `:root[data-theme="<id>"]` has the same specificity as the shared light palette, so import order would decide which one wins and a theme's dark values could leak into light mode. `tests/ui/theme/themes.test.ts` fails if a theme is registered without a file, is not imported, is named inconsistently, misses a colour style, or overrides a token that does not exist, and `tests/ui/theme/contrast.test.ts` fails if any theme drops text or badges below their minimum contrast in either colour style. The full token reference and the reasoning behind each palette live in [ui/THEMING.md](ui/THEMING.md).
-
-Theme and Color Style are both in the Settings panel and are stored in `config.json`. Changing either applies immediately, before saving, and reverts if the panel is closed without saving. A change saved in one browser reaches any other open browser straight away.
-
-Color Style is separate from the theme: the theme picks the palette, Color Style decides whether it renders light or dark, with `auto` following the operating system and reacting to it live. `midnight`'s light values are also the base a theme inherits for anything it does not override, so a new theme stays legible in light mode even before it is finished.
-
-## API
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `GET` | `/api/config` | Get current configuration |
-| `PUT` | `/api/config` | Update configuration |
-| `GET` | `/api/config/clients` | List available client profiles |
-| `GET` | `/api/torrents` | List loaded torrents |
-| `POST` | `/api/torrents` | Upload a .torrent file (multipart) |
-| `DELETE` | `/api/torrents/:hash` | Remove a torrent |
-| `POST` | `/api/torrents/:hash/announce` | Force an immediate announce |
-| `PUT` | `/api/torrents/:hash/ratio-target` | Override the ratio goal of one torrent with `{ "ratioTarget": 2.5 }` (-1 = unlimited), or `null` to use the Settings range again |
-| `POST` | `/api/control/start` | Start seeding |
-| `POST` | `/api/control/stop` | Stop seeding |
-| `GET` | `/api/control/status` | Get engine status |
-| `POST` | `/api/control/port-check` | Check port reachability |
-| `GET` | `/api/version` | Build version, commit and date |
-| `GET` | `/api/events` | Recent event log entries (`?limit=` to change the page size) |
-| `DELETE` | `/api/events` | Clear the event log |
-| `DELETE` | `/api/events/:id` | Dismiss a single entry |
-
-Real-time updates are available via Socket.IO on the same port.
-
-## Event Log
-
-The terminal icon in the header opens the event log: announces, torrents appearing and disappearing, and the engine starting and stopping. Entries can be filtered to problems or activity, dismissed individually, or cleared all at once.
-
-History is kept in `data/events.db`, a SQLite database using Node's built-in driver, so it survives restarts without adding a dependency. It is designed for a process that runs for months: rows are appended rather than rewriting a file, only the page being displayed is held in memory, and growth is bounded from three directions: every recorded string is clamped, rows are capped at 5000, and anything older than 30 days is dropped.
-
-## Development
-
-The project layout, how the engine works and the conventions to follow are documented in [AGENTS.md](AGENTS.md), which is also what coding agents read
-
-```bash
-npm test              # backend and UI tests
-npm run test:watch    # watch mode
-npm run typecheck     # backend and tests
-npm run typecheck:ui  # Vue components
-```
-
-Tests live in `tests/`, mirroring the source tree: `tests/backend/` follows `src/` and `tests/ui/` follows `ui/src/`
-
-## License
-
-This project is licensed under the [MIT License](LICENSE).
+Chaque ligne affiche le nom de son tracker avec deux raccourcis : un clic ajoute l'hôte du tracker à la liste blanche ou à la liste noire des Settings (et le retire de l'autre liste), un nouveau clic sur le raccourci actif le retire.
