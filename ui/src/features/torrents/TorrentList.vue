@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useSeedrStore } from '@/stores/seedr';
-import { filterTorrents, groupByTracker, sortTorrents } from './torrent-view';
+import { filterTorrents, groupByPhase, sortTorrents } from './torrent-view';
 import { useTorrentSort } from './useTorrentSort';
 import { useCollapsedGroups } from './useCollapsedGroups';
 import TorrentListHeader from './TorrentListHeader.vue';
@@ -23,7 +23,7 @@ const visibleTorrents = computed(() =>
   )
 );
 
-const groups = computed(() => groupByTracker(visibleTorrents.value));
+const groups = computed(() => groupByPhase(visibleTorrents.value));
 </script>
 
 <template>
@@ -44,12 +44,12 @@ const groups = computed(() => groupByTracker(visibleTorrents.value));
     <div v-else>
       <TorrentGroup
         v-for="(group, gi) in groups"
-        :key="group.host"
+        :key="group.key"
         :group="group"
         :first="gi === 0"
-        :collapsed="isCollapsed(group.host)"
+        :collapsed="isCollapsed(group.key)"
         :show-file-name="showFileName"
-        @toggle="toggle(group.host)"
+        @toggle="toggle(group.key)"
       />
     </div>
   </div>

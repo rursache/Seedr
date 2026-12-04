@@ -1,4 +1,4 @@
-import type { AppConfig, TorrentRuntimeState } from '../types/index.js';
+import type { AppConfig, GoalPhase, TorrentRuntimeState } from '../types/index.js';
 import { checkRatioTarget } from './eligibility.js';
 import { resolveRatioTarget } from './ratio-target.js';
 import { resolveSeedTimeTarget } from './seed-time-target.js';
@@ -59,4 +59,15 @@ export function accrueSeedTime(torrents: Iterable<TorrentRuntimeState>, elapsedM
       torrent.seedState.seedTime = seedTimeOf(torrent) + elapsedMs;
     }
   }
+}
+
+export function goalPhase(config: AppConfig, torrent: TorrentRuntimeState): GoalPhase {
+  if (isSkippedPublic(config, torrent)) return 'excluded';
+  if (isGoalReached(config, torrent)) return 'completed';
+  const ratioPending = hasRatioGoal(config, torrent) && !torrent.completed;
+  const seedTimePending = !seedTimeReached(config, torrent);
+  if (ratioPending && seedTimePending) return 'ratioAndSeedTime';
+  if (ratioPending) return 'ratio';
+  if (seedTimePending) return 'seedTime';
+  return 'noGoal';
 }

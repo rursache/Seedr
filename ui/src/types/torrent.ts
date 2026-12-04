@@ -1,4 +1,5 @@
 export type PrivacyOverride = 'private' | 'public';
+export type GoalPhase = 'ratioAndSeedTime' | 'ratio' | 'seedTime' | 'noGoal' | 'completed' | 'excluded';
 
 export interface TorrentInfo {
   infoHash: string;
@@ -24,6 +25,7 @@ export interface TorrentInfo {
   seedTimeOverridden: boolean;
   skippedPublic: boolean;
   goalReached: boolean;
+  goalPhase: GoalPhase;
   deletesAt: number | null;
   privacyOverride: PrivacyOverride | null;
 }
@@ -47,6 +49,7 @@ export interface TorrentStatusWire {
   seedTimeOverridden?: boolean;
   skippedPublic?: boolean;
   goalReached?: boolean;
+  goalPhase?: GoalPhase;
   deletesAt?: number | null;
   privacyOverride?: PrivacyOverride | null;
 }

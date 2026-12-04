@@ -1,3 +1,5 @@
+export type GoalPhase = 'ratioAndSeedTime' | 'ratio' | 'seedTime' | 'noGoal' | 'completed' | 'excluded';
+
 import type { TorrentMeta, TorrentRuntimeState } from './torrent.js';
 
 export interface TorrentListItem {
@@ -24,6 +26,7 @@ export interface TorrentListItem {
   seedTimeOverridden: boolean;
   skippedPublic: boolean;
   goalReached: boolean;
+  goalPhase: GoalPhase;
   deletesAt: number | null;
   privacyOverride: 'private' | 'public' | null;
 }
@@ -39,6 +42,7 @@ export interface TorrentStatusView extends Omit<TorrentRuntimeState, 'meta' | 'p
   seedTimeOverridden: boolean;
   skippedPublic: boolean;
   goalReached: boolean;
+  goalPhase: GoalPhase;
   deletesAt: number | null;
   privacyOverride: 'private' | 'public' | null;
 }

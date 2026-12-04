@@ -1,14 +1,23 @@
-import type { TorrentInfo, TorrentStatus, TorrentStatusFilter } from '@/types';
-import { trackerHost, trackerName } from './tracker';
+import type { GoalPhase, TorrentInfo, TorrentStatus, TorrentStatusFilter } from '@/types';
 
 export type SortField = 'name' | 'added';
 export type SortDir = 'asc' | 'desc';
 
 export interface TorrentGroupView {
-  host: string;
+  key: GoalPhase;
   name: string;
+  subtitle: string;
   torrents: TorrentInfo[];
 }
+
+const PHASE_BLOCKS: Array<Omit<TorrentGroupView, 'torrents'>> = [
+  { key: 'ratioAndSeedTime', name: 'Seeding (Ratio + Seeding Time)', subtitle: 'both goals pending' },
+  { key: 'ratio', name: 'Seeding (Ratio)', subtitle: 'seed time reached, ratio pending' },
+  { key: 'seedTime', name: 'Seeding (Seeding Time)', subtitle: 'ratio reached, announcing without upload' },
+  { key: 'noGoal', name: 'Seeding (No Goal)', subtitle: 'no ratio or seed time goal set' },
+  { key: 'completed', name: 'Completed', subtitle: 'both goals reached, deleted after the delay if one is set' },
+  { key: 'excluded', name: 'Excluded', subtitle: 'public or blacklisted tracker, never announced' },
+];
 
 export function filterTorrents(
   torrents: TorrentInfo[],
@@ -35,16 +44,10 @@ export function sortTorrents(torrents: TorrentInfo[], field: SortField, dir: Sor
   return list;
 }
 
-export function groupByTracker(torrents: TorrentInfo[]): TorrentGroupView[] {
-  const groups = new Map<string, TorrentInfo[]>();
-  for (const t of torrents) {
-    const host = trackerHost(t.tracker);
-    if (!groups.has(host)) groups.set(host, []);
-    groups.get(host)!.push(t);
-  }
-  return [...groups.entries()]
-    .map(([host, list]) => ({ host, name: trackerName(host), torrents: list }))
-    .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+export function groupByPhase(torrents: TorrentInfo[]): TorrentGroupView[] {
+  return PHASE_BLOCKS.map((block) => ({ ...block, torrents: torrents.filter((t) => t.goalPhase === block.key) })).filter(
+    (block) => block.torrents.length > 0
+  );
 }
 
 export function sortIndicator(field: SortField, activeField: SortField, dir: SortDir): string {

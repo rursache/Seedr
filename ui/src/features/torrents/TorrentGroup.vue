@@ -16,7 +16,7 @@ defineEmits<{ toggle: [] }>();
       <div class="flex items-center gap-2 text-xs text-content-secondary">
         <span class="text-content-faint text-xs transition-transform duration-200" :class="collapsed ? '' : 'rotate-90'">&#9654;</span>
         <span class="font-medium text-content-strong">{{ group.name }}</span>
-        <span class="text-content-faint">{{ group.host }}</span>
+        <span class="text-content-faint">{{ group.subtitle }}</span>
       </div>
       <span class="text-xs text-content-faint">{{ group.torrents.length }}</span>
     </div>

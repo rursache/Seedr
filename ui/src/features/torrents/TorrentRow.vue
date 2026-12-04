@@ -6,6 +6,7 @@ import { formatBytes, formatDuration, formatSpeed } from '@/utils/format';
 import { getTorrentStatusBadge } from './torrent-status';
 import RatioGoal from './RatioGoal.vue';
 import SeedTimeGoal from './SeedTimeGoal.vue';
+import TrackerShortcuts from './TrackerShortcuts.vue';
 import { formatRatio } from './ratio-goal';
 
 const props = defineProps<{ torrent: TorrentInfo; showFileName: boolean }>();
@@ -55,6 +56,7 @@ function announce() {
     </div>
     <div class="flex flex-wrap items-center justify-between mt-1.5 gap-y-1.5">
       <div class="flex items-center flex-wrap gap-x-3 gap-y-1 text-[0.8rem] text-content-muted">
+        <TrackerShortcuts :torrent="torrent" />
         <span>{{ formatBytes(torrent.size) }}</span>
         <span v-if="torrent.seeding || torrent.completed">
           <span class="text-primary-accent">S:{{ torrent.seeders }}</span>

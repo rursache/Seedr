@@ -5,7 +5,7 @@ import type { SeedContext } from './seed-context.js';
 import { resolveRatioTarget } from './ratio-target.js';
 import { resolveSeedTimeTarget } from './seed-time-target.js';
 import { shouldSeed } from './tracker-privacy.js';
-import { isGoalReached } from './seed-goals.js';
+import { goalPhase, isGoalReached } from './seed-goals.js';
 import { deletionDueAt } from './auto-delete.js';
 
 export interface StatusExtras {
@@ -21,6 +21,7 @@ function ratioGoalView(ctx: SeedContext, torrent: TorrentRuntimeState) {
     seedTimeOverridden: torrent.seedState.seedTimeOverride !== undefined,
     skippedPublic: !shouldSeed(ctx.config, torrent.meta, torrent.seedState),
     goalReached: isGoalReached(ctx.config, torrent),
+    goalPhase: goalPhase(ctx.config, torrent),
     deletesAt: deletionDueAt(ctx.config, torrent),
     privacyOverride: torrent.seedState.privacyOverride ?? null,
   };

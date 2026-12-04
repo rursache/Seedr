@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   filterTorrents,
-  groupByTracker,
+  groupByPhase,
   sortIndicator,
   sortTorrents,
 } from '@ui/features/torrents/torrent-view';
@@ -60,23 +60,22 @@ describe('sortTorrents', () => {
   });
 });
 
-describe('groupByTracker', () => {
-  it('groups by tracker host, keeps torrent order inside a group and orders groups by name', () => {
-    const groups = groupByTracker([
-      torrent('One', { tracker: 'http://tracker.zeta.org/announce' }),
-      torrent('Two', { tracker: 'udp://tracker.alpha.net:1337/announce' }),
-      torrent('Three', { tracker: 'http://tracker.zeta.org/announce?key=1' }),
+describe('groupByPhase', () => {
+  it('splits torrents into goal blocks in a fixed order, skips empty ones and keeps row order', () => {
+    const groups = groupByPhase([
+      torrent('One', { goalPhase: 'completed' }),
+      torrent('Two', { goalPhase: 'seedTime' }),
+      torrent('Three', { goalPhase: 'ratioAndSeedTime' }),
+      torrent('Four', { goalPhase: 'excluded' }),
+      torrent('Five', { goalPhase: 'seedTime' }),
     ]);
 
-    expect(groups.map((g) => [g.name, g.host, names(g.torrents)])).toEqual([
-      ['Alpha', 'tracker.alpha.net', ['Two']],
-      ['Zeta', 'tracker.zeta.org', ['One', 'Three']],
+    expect(groups.map((g) => [g.name, names(g.torrents)])).toEqual([
+      ['Seeding (Ratio + Seeding Time)', ['Three']],
+      ['Seeding (Seeding Time)', ['Two', 'Five']],
+      ['Completed', ['One']],
+      ['Excluded', ['Four']],
     ]);
-  });
-
-  it('collects torrents without a tracker under Unknown', () => {
-    const groups = groupByTracker([torrent('Orphan', { tracker: '' })]);
-    expect(groups[0]).toMatchObject({ host: 'Unknown', name: 'Unknown' });
   });
 });
 

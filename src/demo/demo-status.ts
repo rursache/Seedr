@@ -1,8 +1,14 @@
 import { basename } from 'node:path';
-import type { SeedrStatus, TorrentListItem, TorrentStatusView } from '../types/index.js';
+import type { GoalPhase, SeedrStatus, TorrentListItem, TorrentStatusView } from '../types/index.js';
 import { MOCK_TORRENTS, type MockTorrent } from './fixtures.js';
 
 const DEMO_ANNOUNCE_INTERVAL_MS = 30 * 60 * 1000;
+const DEMO_PHASES: GoalPhase[] = ['ratioAndSeedTime', 'ratio', 'seedTime', 'ratioAndSeedTime', 'excluded', 'ratioAndSeedTime'];
+
+function demoGoalPhase(mock: MockTorrent, index: number): GoalPhase {
+  if (mock.completed && index !== 2) return 'completed';
+  return DEMO_PHASES[index % DEMO_PHASES.length]!;
+}
 
 function randomHex(len: number): string {
   const chars = '0123456789abcdef';
@@ -60,8 +66,9 @@ function buildTorrentState(mock: MockTorrent, index: number): TorrentStatusView 
     ratioTargetOverridden: index === 1,
     seedTimeTarget: index === 2 ? 120 : 72 + ((index % 3) / 2) * 96,
     seedTimeOverridden: index === 2,
-    skippedPublic: false,
+    skippedPublic: demoGoalPhase(mock, index) === 'excluded',
     goalReached: mock.completed && index !== 2,
+    goalPhase: demoGoalPhase(mock, index),
     deletesAt: mock.completed && index !== 2 ? Date.now() + 2.5 * 86_400_000 : null,
     privacyOverride: null,
   };
@@ -125,6 +132,7 @@ export function getDemoTorrentList(): TorrentListItem[] {
     seedTimeOverridden: t.seedTimeOverridden,
     skippedPublic: t.skippedPublic,
     goalReached: t.goalReached,
+    goalPhase: t.goalPhase,
     deletesAt: t.deletesAt,
     privacyOverride: t.privacyOverride,
   }));

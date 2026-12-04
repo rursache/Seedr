@@ -84,6 +84,7 @@ describe('Seedr store socket bindings', () => {
       seedTimeOverridden: false,
       skippedPublic: false,
       goalReached: false,
+      goalPhase: 'ratioAndSeedTime',
       deletesAt: null,
       privacyOverride: null,
     });
