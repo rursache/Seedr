@@ -2,72 +2,68 @@
 
 <img src="assets/logo.svg" alt="logo" width="150">
 
-Ce dépôt est un fork personnel de [Seedr](https://github.com/rursache/Seedr) par [rursache](https://github.com/rursache).
+This repository is a personal fork of [Seedr](https://github.com/rursache/Seedr) by [rursache](https://github.com/rursache).
 
-Pour tout ce qui concerne le projet lui-même (fonctionnement, installation, configuration, variables d'environnement, profils de clients, thèmes, API, avertissements d'usage), référez-vous au [README du projet original](https://github.com/rursache/Seedr#readme). Ce fichier ne décrit que les changements apportés dans ce fork.
+For anything about the project itself (how it works, installation, configuration, environment variables, client profiles, themes, API, safe usage), see the [upstream README](https://github.com/rursache/Seedr#readme). This file only describes what this fork changes.
 
-## Image Docker
+## Docker image
 
-Le fork publie sa propre image. Pour l'utiliser, remplacez l'image d'origine par celle-ci dans `docker-compose.yml` ou dans votre commande `docker run` :
+The fork publishes its own image. To use it, swap the upstream image for this one in `docker-compose.yml` or in your `docker run` command:
 
 ```yaml
 image: ghcr.io/bobthebignose/seedr:latest
 ```
 
-Tout le reste de l'installation est identique au projet original.
+Everything else about the setup is the same as upstream.
 
-## Changements dans ce fork
+## Changes in this fork
 
-### Objectif de ratio tiré entre un minimum et un maximum
+### Ratio goal drawn between a min and a max
 
-- Le réglage unique d'objectif de ratio est remplacé par une plage **Min Ratio / Max Ratio** dans les Settings
-- Chaque torrent tire son propre objectif dans cette plage au moment où il est ajouté, pour que les torrents ne s'arrêtent pas tous au même ratio. Le tirage est conservé dans `state.json`, donc l'objectif ne change pas au redémarrage, et il se déplace proportionnellement si la plage est modifiée
-- Mettre la même valeur en min et max donne un objectif fixe, -1 des deux côtés désactive l'objectif de ratio
-- L'objectif peut être remplacé torrent par torrent en cliquant dessus dans la liste (-1 = illimité), et le bouton Auto revient à la plage
-- Un ancien `config.json` avec `uploadRatioTarget` est migré automatiquement vers une plage fixe
+- The single ratio target setting is replaced by a **Min Ratio / Max Ratio** range in Settings
+- Each torrent draws its own goal within that range when it is added, so torrents do not all stop at the same ratio. The draw is kept in `state.json`, so the goal survives restarts, and it moves proportionally when the range changes
+- Set min and max to the same value for a fixed goal, or both to -1 to disable the ratio goal
+- The goal can be overridden per torrent by clicking it in the list (-1 = unlimited), and the Auto button goes back to the range
+- An older `config.json` with `uploadRatioTarget` is migrated to a fixed range automatically
 
-### Objectif de temps de seed tiré de la même façon
+### Seed time goal drawn the same way
 
-- Nouvelle plage **Min Seed Time / Max Seed Time** (en heures) dans les Settings, qui fonctionne comme le ratio : chaque torrent tire son objectif dans la plage à l'ajout, le tirage est conservé, -1 sur une borne rend l'autre fixe et -1 des deux côtés désactive l'objectif
-- L'objectif peut aussi être remplacé torrent par torrent depuis sa ligne
-- Le temps de seed n'avance que lorsque le torrent est actif et que sa dernière annonce a réussi
+- New **Min Seed Time / Max Seed Time** range (in hours) in Settings, which works like the ratio: each torrent draws its goal within the range when added, the draw is kept, -1 on one bound makes the other a fixed goal and -1 on both disables it
+- The goal can also be overridden per torrent from its row
+- Seed time only grows while the torrent is active and its last announce succeeded
 
-### Torrent terminé seulement quand les deux objectifs sont atteints
+### A torrent is done only once both goals are met
 
-- Un torrent qui atteint son ratio ne reçoit plus de bande passante (le ratio ne dépasse donc pas l'objectif), mais il continue d'annoncer jusqu'à atteindre son temps de seed, pour éviter un hit and run sur les trackers privés. Il est alors affiché **Ratio met**
-- Le badge **Completed** n'apparaît que lorsque le ratio et le temps de seed sont tous deux atteints
+- A torrent that reaches its ratio gets no more bandwidth (so the ratio never overshoots the goal), but it keeps announcing until it reaches its seed time, to avoid a hit and run on private trackers. It shows as **Ratio met** meanwhile
+- The **Completed** badge only appears once both the ratio and the seed time are met
 
-### Suppression automatique après la fin
+### Automatic deletion after completion
 
-- Nouveau réglage **Delete After Goal Reached** (en jours) : un torrent terminé est supprimé (annonce `stopped`, retrait de la liste et suppression du fichier `.torrent`) X jours après avoir atteint ses objectifs. -1 désactive la suppression
-- La ligne du torrent indique quand la suppression aura lieu (**Deletes in ...**)
+- New **Delete After Goal Reached** setting (in days): a completed torrent is deleted (`stopped` announce, removed from the list and its `.torrent` file deleted) X days after reaching its goals. -1 disables deletion
+- The torrent row shows the countdown before deletion
 
-### Seed des torrents privés uniquement
+### Private and public torrents
 
-- Seuls les torrents privés sont annoncés. Un torrent est privé si son fichier porte le drapeau `private=1` (BEP 27) ou si l'un de ses trackers figure dans la liste blanche
-- Nouvelle section **Settings > Private Trackers** avec une liste blanche (trackers considérés comme privés) et une liste noire (trackers considérés comme publics, prioritaire sur le drapeau et la liste blanche). Un domaine couvre aussi ses sous-domaines
-- Un torrent public est ajouté inactif avec le badge **Public** : il n'est jamais annoncé et le délai de suppression automatique démarre immédiatement
-- Le bouton **Seed anyway** sur la ligne d'un torrent public force son seed malgré tout
+- By default only private torrents are seeded. A torrent is private when its file carries the `private=1` flag (BEP 27) or one of its trackers is whitelisted
+- **Settings > Private and Public Trackers** has two switches, **Seed private torrents** (on by default) and **Seed public torrents** (off by default), and two lists: **Always private** (whitelist) and **Always public** (blacklist, which wins over both the flag and the whitelist). A domain also covers its subdomains. Changing a switch re-evaluates the loaded torrents right away
+- A torrent of a kind that is switched off is added inactive with the **Excluded** badge: it is never announced and its deletion countdown starts right away
+- The **Seed anyway** button on an excluded torrent's row seeds it regardless
 
-### Liste des torrents groupée par état d'objectif
+### Torrent list grouped by goal state
 
-La liste n'est plus groupée par tracker mais en blocs selon l'avancement des objectifs :
+The list is split into blocks by how far each torrent is from its goals:
 
-- **Seeding (Ratio + Seeding Time)** : ratio et temps de seed encore à atteindre
-- **Seeding (Ratio)** : temps de seed atteint, ratio encore à atteindre
-- **Seeding (Seeding Time)** : ratio atteint, le torrent annonce sans upload jusqu'à son temps de seed
-- **Seeding (No Goal)** : affiché seulement si un torrent n'a aucun objectif
-- **Completed** : les deux objectifs sont atteints, avec le compte à rebours de suppression si un délai est réglé
-- **Excluded** : tracker public ou en liste noire, jamais annoncé
+- **Seeding (Ratio + Seeding Time)**: both goals pending
+- **Seeding (Ratio)**: seed time reached, ratio pending
+- **Seeding (Seeding Time)**: ratio reached, announcing without upload until the seed time goal
+- **Seeding (No Goal)**: only shown when a torrent has no goal at all
+- **Completed**: both goals met, with the deletion countdown when a delay is set
+- **Excluded**: kind switched off or blacklisted tracker, never announced
 
-### Raccourcis de liste blanche et liste noire
+### Whitelist and blacklist shortcuts
 
-Chaque ligne affiche le nom de son tracker avec deux raccourcis : un clic ajoute l'hôte du tracker à la liste blanche ou à la liste noire des Settings (et le retire de l'autre liste), un nouveau clic sur le raccourci actif le retire.
+Each tracker comes with two shortcuts in the list: one click adds its host to the whitelist or the blacklist in Settings (and removes it from the other list), and clicking the active shortcut again removes it.
 
-### Ratio et temps de seed regroupés
+### Compact torrent rows
 
-Chaque ligne affiche le ratio et le temps de seed sous la forme **actuel / objectif**, précédés d'une petite icône (flèches pour le ratio, chronomètre pour le temps de seed, libellé complet au survol), et le compte à rebours de suppression avec une icône de corbeille en rouge. Un clic sur l'objectif permet toujours de le remplacer pour ce torrent.
-
-### Choix des torrents privés et publics
-
-Deux interrupteurs dans **Settings > Private and Public Trackers** : **Seed private torrents** (activé par défaut) et **Seed public torrents** (désactivé par défaut). Les torrents d'un type désactivé vont dans le bloc **Excluded**, ne sont jamais annoncés et sont supprimés après le délai, sauf clic sur **Seed anyway**. Les listes blanche et noire décident toujours de ce qui compte comme privé.
+Each row shows the ratio and the seed time as **current / goal** (for example `3.09 / 3.58` and `1d 19h / 72h`) next to small SVG icons (arrows for ratio, stopwatch for seed time, full label on hover), plus the deletion countdown with a red trash bin icon. Clicking a goal still opens the per torrent override.
