@@ -125,6 +125,22 @@ describe('Seedr store REST actions', () => {
     expect(fetchMock()).toHaveBeenNthCalledWith(4, '/api/control/stop', { method: 'POST' });
   });
 
+  it('sends a per torrent ratio goal and reports whether the server accepted it', async () => {
+    const store = useSeedrStore();
+
+    fetchMock().mockResolvedValueOnce(jsonResponse({ success: true }) as any);
+    expect(await store.setRatioTarget('abc123', 2.5)).toBe(true);
+    expect(fetchMock()).toHaveBeenLastCalledWith('/api/torrents/abc123/ratio-target', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ratioTarget: 2.5 }),
+    });
+
+    fetchMock().mockResolvedValueOnce(jsonResponse({ error: 'bad' }, false, 400) as any);
+    expect(await store.setRatioTarget('abc123', null)).toBe(false);
+    expect(fetchMock().mock.lastCall?.[1]).toMatchObject({ body: JSON.stringify({ ratioTarget: null }) });
+  });
+
   it('keeps an action pending until the engine confirms it', async () => {
     fetchMock().mockResolvedValue(jsonResponse({}) as any);
 

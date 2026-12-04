@@ -3,6 +3,8 @@ import { computed, ref, onUnmounted } from 'vue';
 import { useSeedrStore, type TorrentInfo } from '@/stores/seedr';
 import { formatBytes, formatSpeed } from '@/utils/format';
 import { getTorrentStatusBadge } from './torrent-status';
+import RatioGoal from './RatioGoal.vue';
+import { formatRatio } from './ratio-goal';
 
 const props = defineProps<{ torrent: TorrentInfo; showFileName: boolean }>();
 
@@ -57,6 +59,8 @@ function announce() {
         <span class="text-info-accent">{{ torrent.seeding && !torrent.completed ? formatSpeed(torrent.uploadRate || 0) : '--' }}</span>
         <span title="Local simulated upload">Local: {{ formatBytes(torrent.uploaded) }}</span>
         <span class="hidden sm:inline text-content-faint" title="Reported to tracker">Reported: {{ formatBytes(torrent.reportedUploaded) }}</span>
+        <span title="Local simulated upload divided by size">Ratio: {{ formatRatio(torrent.uploaded, torrent.size) }}</span>
+        <RatioGoal :torrent="torrent" />
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <button

@@ -2,11 +2,13 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { CLIENTS_DIR } from '../config/paths.js';
 import { saveConfig } from '../config/config-store.js';
+import { ratioRangeIssue } from '../config/ratio-range.js';
 import type { AppConfig } from '../types/index.js';
 import { createLogger } from '../shared/logger.js';
 import { loadClientProfile } from '../emulation/profile-loader.js';
 import { generateKey, generatePeerId } from '../emulation/generators.js';
-import { checkRatioTarget, checkTorrentEligible } from './eligibility.js';
+import { checkTorrentEligible } from './eligibility.js';
+import { refreshRatioCompletion } from './ratio-goal.js';
 import type { SeedContext } from './seed-context.js';
 
 const logger = createLogger('config-updater');
@@ -46,6 +48,8 @@ export async function updateConfig(
   const oldClient = oldConfig.client;
   const oldPort = oldConfig.port;
   const nextConfig = { ...oldConfig, ...updates };
+  const ratioIssue = ratioRangeIssue(nextConfig);
+  if (ratioIssue) throw new Error(ratioIssue);
   const clientChanged = !!updates.client && updates.client !== oldClient;
   let nextProfile = ctx.profile;
   const regeneratedStates = new Map<string, { peerId: Buffer; key: string }>();
@@ -102,21 +106,8 @@ export async function updateConfig(
     ctx.startRotationTimer();
   }
 
-  if (updates.uploadRatioTarget !== undefined) {
-    for (const [hash, torrent] of ctx.torrents) {
-      const completed = checkRatioTarget(ctx.config, torrent);
-      if (torrent.completed !== completed) {
-        torrent.completed = completed;
-        logger.info(
-          { name: torrent.meta.name, completed },
-          completed
-            ? 'Torrent completed by ratio target update'
-            : 'Torrent un-completed by ratio target update'
-        );
-      }
-      ctx.bandwidth.updateTorrent(hash, { eligible: checkTorrentEligible(ctx.config, torrent) });
-    }
-    ctx.rebalanceActiveTorrents();
+  if (updates.minRatioTarget !== undefined || updates.maxRatioTarget !== undefined) {
+    refreshRatioCompletion(ctx);
   }
 
   if (

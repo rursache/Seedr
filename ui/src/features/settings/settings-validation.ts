@@ -27,8 +27,10 @@ export function validateRotationInterval(value: number, simultaneousSeed: number
   return null;
 }
 
-export function validateRatioTarget(value: number): string | null {
-  if (value !== -1 && value <= 0) return 'Must be -1 (unlimited) or a positive number';
+export function validateRatioRange(min: number, max: number): string | null {
+  if (min === -1 && max === -1) return null;
+  if (min <= 0 || max <= 0) return 'Both must be -1 (unlimited) or positive numbers';
+  if (min > max) return 'Min ratio is higher than max';
   return null;
 }
 
@@ -53,7 +55,7 @@ export function settingsWarnings(form: AppConfig): SettingsWarnings {
     speed: validateUploadRates(form.minUploadRate, form.maxUploadRate),
     seed: validateSimultaneousSeed(form.simultaneousSeed),
     rotation: validateRotationInterval(form.seedRotationInterval, form.simultaneousSeed),
-    ratio: validateRatioTarget(form.uploadRatioTarget),
+    ratio: validateRatioRange(form.minRatioTarget, form.maxRatioTarget),
     peer: validatePeerCounts(form.minLeechers, form.minSeeders),
   };
 }

@@ -106,21 +106,21 @@ describe('checkTorrentEligible', () => {
 
 describe('checkRatioTarget', () => {
   it('should return false when target is -1 (unlimited)', () => {
-    const config = makeConfig({ uploadRatioTarget: -1 });
+    const config = makeConfig({ minRatioTarget: -1, maxRatioTarget: -1 });
     const torrent = makeTorrent();
     torrent.seedState.uploaded = 999999999;
     expect(checkRatioTarget(config, torrent)).toBe(false);
   });
 
   it('should return false when target is 0', () => {
-    const config = makeConfig({ uploadRatioTarget: 0 });
+    const config = makeConfig({ minRatioTarget: 0, maxRatioTarget: 0 });
     const torrent = makeTorrent();
     torrent.seedState.uploaded = 999999999;
     expect(checkRatioTarget(config, torrent)).toBe(false);
   });
 
   it('should return false when totalSize is 0', () => {
-    const config = makeConfig({ uploadRatioTarget: 1.0 });
+    const config = makeConfig({ minRatioTarget: 1.0, maxRatioTarget: 1.0 });
     const torrent = makeTorrent();
     torrent.meta.totalSize = 0;
     torrent.seedState.uploaded = 999999999;
@@ -128,7 +128,7 @@ describe('checkRatioTarget', () => {
   });
 
   it('should return false when ratio is below target', () => {
-    const config = makeConfig({ uploadRatioTarget: 2.0 });
+    const config = makeConfig({ minRatioTarget: 2.0, maxRatioTarget: 2.0 });
     const torrent = makeTorrent();
     torrent.meta.totalSize = 1000;
     torrent.seedState.uploaded = 1500;
@@ -136,7 +136,7 @@ describe('checkRatioTarget', () => {
   });
 
   it('should return true when ratio equals target exactly', () => {
-    const config = makeConfig({ uploadRatioTarget: 2.0 });
+    const config = makeConfig({ minRatioTarget: 2.0, maxRatioTarget: 2.0 });
     const torrent = makeTorrent();
     torrent.meta.totalSize = 1000;
     torrent.seedState.uploaded = 2000;
@@ -144,7 +144,7 @@ describe('checkRatioTarget', () => {
   });
 
   it('should return true when ratio exceeds target', () => {
-    const config = makeConfig({ uploadRatioTarget: 1.5 });
+    const config = makeConfig({ minRatioTarget: 1.5, maxRatioTarget: 1.5 });
     const torrent = makeTorrent();
     torrent.meta.totalSize = 1000;
     torrent.seedState.uploaded = 2000;
@@ -152,7 +152,7 @@ describe('checkRatioTarget', () => {
   });
 
   it('should return false when nothing uploaded yet', () => {
-    const config = makeConfig({ uploadRatioTarget: 1.0 });
+    const config = makeConfig({ minRatioTarget: 1.0, maxRatioTarget: 1.0 });
     const torrent = makeTorrent();
     torrent.meta.totalSize = 1000;
     torrent.seedState.uploaded = 0;
@@ -160,7 +160,7 @@ describe('checkRatioTarget', () => {
   });
 
   it('should handle fractional ratio targets', () => {
-    const config = makeConfig({ uploadRatioTarget: 0.5 });
+    const config = makeConfig({ minRatioTarget: 0.5, maxRatioTarget: 0.5 });
     const torrent = makeTorrent();
     torrent.meta.totalSize = 1000;
 
@@ -238,5 +238,44 @@ describe('isRotationEligible', () => {
     expect(isRotationEligible(config, makeTorrent({ completed: true, seeders: 10, leechers: 10 }))).toBe(false);
 
     expect(isRotationEligible(config, makeTorrent({ seeders: 0, leechers: 0 }))).toBe(true);
+  });
+});
+
+describe('checkRatioTarget with a range', () => {
+  function torrentAtRatio(ratio: number, ratioRoll: number) {
+    const torrent = makeTorrent();
+    torrent.meta.totalSize = 1000;
+    torrent.seedState.uploaded = ratio * 1000;
+    torrent.seedState.ratioRoll = ratioRoll;
+    return torrent;
+  }
+
+  const config = makeConfig({ minRatioTarget: 1, maxRatioTarget: 3 });
+
+  it('places each torrent goal inside the range according to its roll', () => {
+    expect(checkRatioTarget(config, torrentAtRatio(1, 0))).toBe(true);
+    expect(checkRatioTarget(config, torrentAtRatio(1.9, 0.5))).toBe(false);
+    expect(checkRatioTarget(config, torrentAtRatio(2, 0.5))).toBe(true);
+    expect(checkRatioTarget(config, torrentAtRatio(2.9, 1))).toBe(false);
+    expect(checkRatioTarget(config, torrentAtRatio(3, 1))).toBe(true);
+  });
+
+  it('uses a per torrent override instead of the range', () => {
+    const overridden = torrentAtRatio(1.5, 0);
+    overridden.seedState.ratioTargetOverride = 2;
+    expect(checkRatioTarget(config, overridden)).toBe(false);
+
+    overridden.seedState.ratioTargetOverride = -1;
+    overridden.seedState.uploaded = 99_000;
+    expect(checkRatioTarget(config, overridden)).toBe(false);
+
+    const unlimitedRange = makeConfig({ minRatioTarget: -1, maxRatioTarget: -1 });
+    overridden.seedState.ratioTargetOverride = 1;
+    expect(checkRatioTarget(unlimitedRange, overridden)).toBe(true);
+  });
+
+  it('gives torrents at the same ratio different outcomes when their rolls differ', () => {
+    expect(checkRatioTarget(config, torrentAtRatio(1.5, 0.2))).toBe(true);
+    expect(checkRatioTarget(config, torrentAtRatio(1.5, 0.8))).toBe(false);
   });
 });

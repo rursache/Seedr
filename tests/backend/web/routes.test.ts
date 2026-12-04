@@ -93,6 +93,32 @@ describe('Torrent Routes', () => {
     expect(mockSM.forceAnnounce).toHaveBeenCalledWith(hash);
   });
 
+  it('PUT /api/torrents/:infoHash/ratio-target sets or clears a per torrent goal', async () => {
+    const hash = 'a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2';
+    const url = `/api/torrents/${hash}/ratio-target`;
+
+    expect((await server.inject({ method: 'PUT', url, payload: { ratioTarget: 2.5 } })).statusCode).toBe(200);
+    expect(mockSM.setTorrentRatioTarget).toHaveBeenLastCalledWith(hash, 2.5);
+
+    expect((await server.inject({ method: 'PUT', url, payload: { ratioTarget: null } })).statusCode).toBe(200);
+    expect(mockSM.setTorrentRatioTarget).toHaveBeenLastCalledWith(hash, null);
+  });
+
+  it('PUT /api/torrents/:infoHash/ratio-target rejects invalid targets and unknown torrents', async () => {
+    const hash = 'a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2';
+    const url = `/api/torrents/${hash}/ratio-target`;
+
+    for (const ratioTarget of [0, -2, 'two']) {
+      const res = await server.inject({ method: 'PUT', url, payload: { ratioTarget } });
+      expect(res.statusCode).toBe(400);
+    }
+    expect((await server.inject({ method: 'PUT', url, payload: {} })).statusCode).toBe(400);
+    expect(mockSM.setTorrentRatioTarget).not.toHaveBeenCalled();
+
+    mockSM.setTorrentRatioTarget.mockReturnValueOnce(false);
+    expect((await server.inject({ method: 'PUT', url, payload: { ratioTarget: 2 } })).statusCode).toBe(404);
+  });
+
   it('POST /api/torrents/:infoHash/announce returns 400 when engine not running', async () => {
     mockSM.isRunning.mockReturnValueOnce(false);
     const hash = 'a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2';

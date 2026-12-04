@@ -58,6 +58,15 @@ export function createTorrentsSlice(config: Ref<AppConfig | null>) {
     } catch {}
   }
 
+  async function setRatioTarget(infoHash: string, ratioTarget: number | null): Promise<boolean> {
+    try {
+      await api.putRatioTarget(infoHash, ratioTarget);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   async function removeTorrent(infoHash: string) {
     torrents.value = torrents.value.filter((t) => t.infoHash !== infoHash);
     try {
@@ -84,5 +93,6 @@ export function createTorrentsSlice(config: Ref<AppConfig | null>) {
     uploadTorrent,
     forceAnnounce,
     removeTorrent,
+    setRatioTarget,
   };
 }

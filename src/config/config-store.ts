@@ -3,6 +3,7 @@ import type { AppConfig } from '../types/index.js';
 import { createLogger } from '../shared/logger.js';
 import { CONFIG_PATH, ensureDataDirs } from './paths.js';
 import { configSchema } from './schema.js';
+import { migrateLegacyRatioTarget, ratioRangeIssue } from './ratio-range.js';
 import { pickDefaultClient, syncBundledClients } from './client-profiles.js';
 
 const logger = createLogger('config');
@@ -37,7 +38,14 @@ function repairConfig(raw: Record<string, unknown>): { config: AppConfig; repair
     repaired[key] = defaults[key];
   }
 
-  return { config: repaired as unknown as AppConfig, repairedFields };
+  const config = repaired as unknown as AppConfig;
+  if (ratioRangeIssue(config)) {
+    config.minRatioTarget = defaults.minRatioTarget;
+    config.maxRatioTarget = defaults.maxRatioTarget;
+    repairedFields.push('minRatioTarget', 'maxRatioTarget');
+  }
+
+  return { config, repairedFields };
 }
 
 export function loadConfig(): AppConfig {
@@ -59,8 +67,10 @@ export function loadConfig(): AppConfig {
     return cfg;
   }
 
+  const migrated = migrateLegacyRatioTarget(raw);
   const strict = configSchema.safeParse(raw);
-  if (strict.success) {
+  if (strict.success && !ratioRangeIssue(strict.data)) {
+    if (migrated) saveConfig(strict.data as AppConfig);
     return strict.data as AppConfig;
   }
 

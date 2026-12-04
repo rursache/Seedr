@@ -106,3 +106,19 @@ describe('buildTorrentList', () => {
     ]);
   });
 });
+
+describe('ratio goal in the status payloads', () => {
+  it('exposes the goal picked from the range and whether it was overridden', () => {
+    const { ctx, torrent } = setup(true);
+    ctx.config = { ...ctx.config, minRatioTarget: 1, maxRatioTarget: 3 };
+    torrent.seedState.ratioRoll = 0.25;
+
+    expect(buildTorrentList(ctx)[0]).toMatchObject({ ratioTarget: 1.5, ratioTargetOverridden: false });
+
+    torrent.seedState.ratioTargetOverride = -1;
+    expect(buildTorrentList(ctx)[0]).toMatchObject({ ratioTarget: null, ratioTargetOverridden: true });
+    const view = buildStatus(ctx, { startTime: Date.now(), portCheck: PORT_CHECK }).torrents[0]!;
+    expect(view).toMatchObject({ ratioTarget: null, ratioTargetOverridden: true });
+  });
+});
+

@@ -9,6 +9,7 @@ import type {
 import { createLogger } from '../shared/logger.js';
 import { parseTorrentFile, infoHashToHex } from '../torrents/torrent-parser.js';
 import { createEmulatorState } from '../emulation/identity.js';
+import { rollRatio } from './ratio-target.js';
 import { activateNextQueued, getSlotOccupyingTorrents } from './slot-manager.js';
 import type { SeedContext } from './seed-context.js';
 
@@ -39,13 +40,8 @@ export function addTorrent(ctx: SeedContext, filePath: string): boolean {
     const activeCount = getSlotOccupyingTorrents(ctx).length;
     const active = ctx.config.simultaneousSeed === -1 || activeCount < ctx.config.simultaneousSeed;
 
-    const seedState: TorrentSeedState = ctx.state.torrents[hexHash] || {
-      infoHash: hexHash,
-      uploaded: 0,
-      downloaded: 0,
-      lastAnnounce: 0,
-      announceCount: 0,
-    };
+    const seedState = ctx.state.torrents[hexHash] || newSeedState(hexHash);
+    seedState.ratioRoll ??= rollRatio();
 
     const emulatorState = createEmulatorState(ctx.profile);
     const { peerId, key } = emulatorState;
@@ -125,6 +121,10 @@ export async function removeTorrent(
   if (wasOccupyingSlot && ctx.config.simultaneousSeed !== -1) {
     activateNextQueued(ctx);
   }
+}
+
+function newSeedState(hexHash: string): TorrentSeedState {
+  return { infoHash: hexHash, uploaded: 0, downloaded: 0, lastAnnounce: 0, announceCount: 0, ratioRoll: rollRatio() };
 }
 
 export function findTorrentByPath(ctx: SeedContext, filePath: string): string | null {

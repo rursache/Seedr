@@ -15,6 +15,8 @@ export interface TorrentInfo {
   uploadRate?: number;
   consecutiveFailures: number;
   addedIndex: number;
+  ratioTarget: number | null;
+  ratioTargetOverridden: boolean;
 }
 
 export interface TorrentStatusWire {
@@ -30,6 +32,8 @@ export interface TorrentStatusWire {
   currentTracker?: string;
   uploadRate?: number;
   consecutiveFailures?: number;
+  ratioTarget?: number | null;
+  ratioTargetOverridden?: boolean;
 }
 
 export type TorrentStatus = 'seeding' | 'error' | 'waiting' | 'completed';

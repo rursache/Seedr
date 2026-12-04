@@ -9,7 +9,8 @@ export interface AppConfig {
   skipIfNoPeers: boolean;
   minLeechers: number;
   minSeeders: number;
-  uploadRatioTarget: number;
+  minRatioTarget: number;
+  maxRatioTarget: number;
   showFileName: boolean;
   theme: string;
   colorStyle: 'auto' | 'light' | 'dark';

@@ -4,7 +4,7 @@ import {
   validateUploadRates,
   validateSimultaneousSeed,
   validateRotationInterval,
-  validateRatioTarget,
+  validateRatioRange,
   validatePeerCounts,
   settingsWarnings,
   hasWarnings,
@@ -77,16 +77,18 @@ describe('validateRotationInterval', () => {
   });
 });
 
-describe('validateRatioTarget', () => {
-  it('accepts -1 and positive ratios', () => {
-    expect(validateRatioTarget(-1)).toBeNull();
-    expect(validateRatioTarget(0.5)).toBeNull();
-    expect(validateRatioTarget(2)).toBeNull();
+describe('validateRatioRange', () => {
+  it('accepts unlimited, a fixed goal and a range', () => {
+    expect(validateRatioRange(-1, -1)).toBeNull();
+    expect(validateRatioRange(0.5, 0.5)).toBeNull();
+    expect(validateRatioRange(1.2, 3)).toBeNull();
   });
 
-  it('rejects zero and other non-positive values', () => {
-    expect(validateRatioTarget(0)).not.toBeNull();
-    expect(validateRatioTarget(-5)).not.toBeNull();
+  it('rejects zero, a single unlimited bound and an inverted range', () => {
+    expect(validateRatioRange(0, 2)).not.toBeNull();
+    expect(validateRatioRange(-1, 2)).not.toBeNull();
+    expect(validateRatioRange(2, -1)).not.toBeNull();
+    expect(validateRatioRange(3, 1)).not.toBeNull();
   });
 });
 
@@ -115,7 +117,8 @@ describe('settingsWarnings', () => {
     skipIfNoPeers: true,
     minLeechers: 1,
     minSeeders: 1,
-    uploadRatioTarget: -1,
+    minRatioTarget: -1,
+    maxRatioTarget: -1,
     showFileName: true,
     theme: 'midnight',
     colorStyle: 'auto' as const,
@@ -132,7 +135,7 @@ describe('settingsWarnings', () => {
       port: 70000,
       minUploadRate: 600,
       simultaneousSeed: 3,
-      uploadRatioTarget: 0,
+      minRatioTarget: 0,
       minSeeders: -1,
     });
 

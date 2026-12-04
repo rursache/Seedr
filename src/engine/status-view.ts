@@ -1,11 +1,19 @@
 import { basename } from 'node:path';
-import type { PortCheckStatus, SeedrStatus, TorrentListItem } from '../types/index.js';
+import type { PortCheckStatus, SeedrStatus, TorrentListItem, TorrentRuntimeState } from '../types/index.js';
 import { infoHashToHex } from '../torrents/torrent-parser.js';
 import type { SeedContext } from './seed-context.js';
+import { resolveRatioTarget } from './ratio-target.js';
 
 export interface StatusExtras {
   startTime: number;
   portCheck: PortCheckStatus;
+}
+
+function ratioGoalView(ctx: SeedContext, torrent: TorrentRuntimeState) {
+  return {
+    ratioTarget: resolveRatioTarget(ctx.config, torrent.seedState),
+    ratioTargetOverridden: torrent.seedState.ratioTargetOverride !== undefined,
+  };
 }
 
 export function buildStatus(ctx: SeedContext, extras: StatusExtras): SeedrStatus {
@@ -18,6 +26,7 @@ export function buildStatus(ctx: SeedContext, extras: StatusExtras): SeedrStatus
       peerId: t.peerId.toString('hex'),
       uploadRate: ctx.bandwidth.getActualTorrentRate(hexHash),
       reportedUploaded: t.seedState.uploaded,
+      ...ratioGoalView(ctx, t),
       seedState: {
         ...t.seedState,
         uploaded: t.seedState.uploaded + unreported,
@@ -59,6 +68,7 @@ export function buildTorrentList(ctx: SeedContext): TorrentListItem[] {
       uploadRate: ctx.running ? ctx.bandwidth.getActualTorrentRate(hash) : 0,
       consecutiveFailures: t.consecutiveFailures,
       addedIndex: i,
+      ...ratioGoalView(ctx, t),
     };
   });
 }

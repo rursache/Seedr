@@ -32,6 +32,7 @@ import { rebalanceActiveTorrents, rotateTorrents } from './slot-manager.js';
 import { addTorrent, removeTorrent, findTorrentByPath, scanTorrents } from './torrent-registry.js';
 import { buildStatus, buildTorrentList } from './status-view.js';
 import { updateConfig } from './config-updater.js';
+import { setTorrentRatioTarget } from './ratio-goal.js';
 import {
   announceStoppedForAll,
   persistState,
@@ -234,6 +235,10 @@ export class SeedManager extends EventEmitter implements SeedContext {
   getTorrentList(): TorrentListItem[] {
     if (this.demoMode) return getDemoTorrentList();
     return buildTorrentList(this);
+  }
+
+  setTorrentRatioTarget(infoHash: string, target: number | null): boolean {
+    return setTorrentRatioTarget(this, infoHash, target);
   }
 
   async forceAnnounce(infoHash: string): Promise<boolean> {

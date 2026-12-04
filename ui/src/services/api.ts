@@ -43,6 +43,15 @@ export async function postTorrent(file: File): Promise<UploadResult> {
 
 export const postAnnounce = (infoHash: string) =>
   send(`/api/torrents/${infoHash}/announce`, 'POST');
+export async function putRatioTarget(infoHash: string, ratioTarget: number | null): Promise<void> {
+  const res = await fetch(`/api/torrents/${infoHash}/ratio-target`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ratioTarget }),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+}
+
 export const deleteTorrent = (infoHash: string) => send(`/api/torrents/${infoHash}`, 'DELETE');
 export const getEvents = () => getJson<SeedrEvent[]>('/api/events');
 export const deleteEvents = () => send('/api/events', 'DELETE');

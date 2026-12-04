@@ -40,7 +40,7 @@ describe('SeedManager active slot handling', () => {
   });
 
   it('rebalances slot assignment before start scheduling begins', async () => {
-    const manager = createManager({ simultaneousSeed: 1, uploadRatioTarget: 1 });
+    const manager = createManager({ simultaneousSeed: 1, minRatioTarget: 1, maxRatioTarget: 1 });
     const completed = makeManagedTorrent('e', {
       active: true,
       completed: false,
@@ -69,7 +69,7 @@ describe('SeedManager active slot handling', () => {
 
   it('reactivates previously completed torrents when the ratio target is raised', async () => {
     const saveSpy = vi.spyOn(configStore, 'saveConfig').mockImplementation(() => {});
-    const manager = createManager({ simultaneousSeed: -1, uploadRatioTarget: 1 });
+    const manager = createManager({ simultaneousSeed: -1, minRatioTarget: 1, maxRatioTarget: 1 });
     const resumed = makeManagedTorrent('g', {
       active: false,
       completed: true,
@@ -82,7 +82,7 @@ describe('SeedManager active slot handling', () => {
 
     manager.torrents.set(resumed.seedState.infoHash, resumed);
 
-    await manager.updateConfig({ uploadRatioTarget: 2 });
+    await manager.updateConfig({ minRatioTarget: 2, maxRatioTarget: 2 });
 
     expect(resumed.completed).toBe(false);
     expect(resumed.active).toBe(true);
@@ -92,7 +92,7 @@ describe('SeedManager active slot handling', () => {
 
   it('marks newly qualifying torrents completed when the ratio target is lowered and frees the slot', async () => {
     const saveSpy = vi.spyOn(configStore, 'saveConfig').mockImplementation(() => {});
-    const manager = createManager({ simultaneousSeed: 1, uploadRatioTarget: 2 });
+    const manager = createManager({ simultaneousSeed: 1, minRatioTarget: 2, maxRatioTarget: 2 });
     const current = makeManagedTorrent('h', {
       active: true,
       completed: false,
@@ -107,12 +107,26 @@ describe('SeedManager active slot handling', () => {
     manager.torrents.set(current.seedState.infoHash, current);
     manager.torrents.set(queued.seedState.infoHash, queued);
 
-    await manager.updateConfig({ uploadRatioTarget: 1 });
+    await manager.updateConfig({ minRatioTarget: 1, maxRatioTarget: 1 });
 
     expect(current.completed).toBe(true);
     expect(queued.active).toBe(true);
     expect(getSlotOccupyingTorrents(manager)).toEqual([[queued.seedState.infoHash, queued]]);
 
+    saveSpy.mockRestore();
+  });
+
+  it('rejects an inverted ratio range and leaves the config and torrents untouched', async () => {
+    const saveSpy = vi.spyOn(configStore, 'saveConfig').mockImplementation(() => {});
+    const manager = createManager({ minRatioTarget: 2, maxRatioTarget: 2 });
+
+    await expect(manager.updateConfig({ minRatioTarget: 3, maxRatioTarget: 1 })).rejects.toThrow(
+      'Min ratio target is higher than max'
+    );
+
+    expect(manager.config.minRatioTarget).toBe(2);
+    expect(manager.config.maxRatioTarget).toBe(2);
+    expect(saveSpy).not.toHaveBeenCalled();
     saveSpy.mockRestore();
   });
 });

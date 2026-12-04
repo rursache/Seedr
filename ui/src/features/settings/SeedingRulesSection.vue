@@ -26,7 +26,10 @@ defineProps<{ form: AppConfig; warnings: SettingsWarnings }>();
     <FieldWarning :message="warnings.seed" />
     <FieldWarning :message="warnings.rotation" />
 
-    <NumberField v-model="form.uploadRatioTarget" label="Ratio Target" hint="(-1 = unlimited)" step="0.1" />
+    <div class="grid grid-cols-2 gap-3">
+      <NumberField v-model="form.minRatioTarget" label="Min Ratio" hint="(-1 = unlimited)" step="0.1" />
+      <NumberField v-model="form.maxRatioTarget" label="Max Ratio" hint="(-1 = unlimited)" step="0.1" />
+    </div>
     <FieldWarning :message="warnings.ratio" />
 
     <div class="grid grid-cols-2 gap-3">

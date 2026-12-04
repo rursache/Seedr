@@ -20,7 +20,8 @@ describe('loadConfig', () => {
     expect(config.skipIfNoPeers).toBe(true);
     expect(config.minLeechers).toBe(1);
     expect(config.minSeeders).toBe(1);
-    expect(config.uploadRatioTarget).toBe(-1);
+    expect(config.minRatioTarget).toBe(-1);
+    expect(config.maxRatioTarget).toBe(-1);
     expect(config.showFileName).toBe(true);
   });
 
@@ -44,7 +45,8 @@ describe('loadConfig', () => {
     expect(config.keepTorrentWithZeroLeechers).toBe(false);
     expect(config.minLeechers).toBe(2);
     expect(config.minSeeders).toBe(1);
-    expect(config.uploadRatioTarget).toBe(1.5);
+    expect(config.minRatioTarget).toBe(1.5);
+    expect(config.maxRatioTarget).toBe(2.5);
     expect(config.showFileName).toBe(false);
   });
 
@@ -80,6 +82,29 @@ describe('loadConfig', () => {
     expect(config.port).toBe(49152);
     expect(config.maxUploadRate).toBe(500);
     expect(config.seedRotationInterval).toBe(15);
+  });
+
+  it('should turn a legacy single ratio target into a fixed range and save it', () => {
+    const legacy: Record<string, unknown> = fullConfig({ uploadRatioTarget: 2 });
+    delete legacy.minRatioTarget;
+    delete legacy.maxRatioTarget;
+    env.writeConfig(legacy);
+
+    const config = loadConfig();
+    expect(config.minRatioTarget).toBe(2);
+    expect(config.maxRatioTarget).toBe(2);
+    const raw = env.readConfig();
+    expect(raw.minRatioTarget).toBe(2);
+    expect(raw.uploadRatioTarget).toBeUndefined();
+  });
+
+  it('should reset an inverted ratio range to unlimited', () => {
+    env.writeConfig(fullConfig({ minRatioTarget: 3, maxRatioTarget: 1, port: 2222 }));
+
+    const config = loadConfig();
+    expect(config.minRatioTarget).toBe(-1);
+    expect(config.maxRatioTarget).toBe(-1);
+    expect(config.port).toBe(2222);
   });
 
   it('should save repaired config back to disk', () => {

@@ -11,7 +11,8 @@ export const configSchema = z.object({
   skipIfNoPeers: z.boolean().default(true),
   minLeechers: z.number().int().min(0).default(1),
   minSeeders: z.number().int().min(0).default(1),
-  uploadRatioTarget: z.number().default(-1),
+  minRatioTarget: z.number().default(-1),
+  maxRatioTarget: z.number().default(-1),
   showFileName: z.boolean().default(true),
   theme: z.string().min(1).max(32).regex(/^[a-z0-9-]+$/).default('midnight'),
   colorStyle: z.enum(['auto', 'light', 'dark']).default('auto'),
@@ -26,6 +27,8 @@ export const stateSchema = z.object({
       downloaded: z.number(),
       lastAnnounce: z.number(),
       announceCount: z.number(),
+      ratioRoll: z.number().min(0).max(1).optional(),
+      ratioTargetOverride: z.number().optional(),
     })
   ),
   lastSaved: z.number(),

@@ -18,5 +18,7 @@ export function fromWire(t: TorrentStatusWire, index: number): TorrentInfo {
     uploadRate: t.uploadRate || 0,
     consecutiveFailures: t.consecutiveFailures || 0,
     addedIndex: index,
+    ratioTarget: t.ratioTarget ?? null,
+    ratioTargetOverridden: t.ratioTargetOverridden ?? false,
   };
 }

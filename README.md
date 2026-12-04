@@ -105,7 +105,7 @@ All configuration is managed through the web UI Settings panel. Settings are per
 | Max Upload Rate | 500 KB/s | Maximum simulated upload speed |
 | Max Active Torrents | -1 (all) | How many torrents to seed at once (-1 = unlimited) |
 | Seed Rotation Interval | 15 | Minutes between rotating active torrents when Max Active Torrents is limited |
-| Upload Ratio Target | -1 (unlimited) | Mark torrent completed after reaching this ratio; it keeps announcing but stops simulated upload (-1 = never complete by ratio) |
+| Min / Max Ratio Target | -1 (unlimited) | Each torrent gets its own ratio goal picked at random between min and max, so torrents do not all stop at the same ratio. A torrent that reaches its goal is marked completed; it keeps announcing but stops simulated upload. Set both to the same value for a fixed goal, or both to -1 to never complete by ratio. Each torrent row shows its current ratio and goal; click the goal to override it for that torrent (-1 = unlimited) or press Auto to go back to the range |
 | Min Leechers | 1 | Only report upload when this many leechers are present |
 | Min Seeders | 1 | Only report upload when this many seeders are present |
 | Keep With Zero Leechers | true | Keep seeding torrents that have no leechers |
@@ -226,6 +226,7 @@ Color Style is separate from the theme: the theme picks the palette, Color Style
 | `POST` | `/api/torrents` | Upload a .torrent file (multipart) |
 | `DELETE` | `/api/torrents/:hash` | Remove a torrent |
 | `POST` | `/api/torrents/:hash/announce` | Force an immediate announce |
+| `PUT` | `/api/torrents/:hash/ratio-target` | Override the ratio goal of one torrent with `{ "ratioTarget": 2.5 }` (-1 = unlimited), or `null` to use the Settings range again |
 | `POST` | `/api/control/start` | Start seeding |
 | `POST` | `/api/control/stop` | Stop seeding |
 | `GET` | `/api/control/status` | Get engine status |

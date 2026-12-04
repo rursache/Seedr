@@ -209,7 +209,7 @@ describe('announceForTorrent', () => {
   });
 
   it('completes the torrent and hands its slot to a queued torrent once the ratio target is hit', async () => {
-    const { ctx, events, add } = setup({ uploadRatioTarget: 1, simultaneousSeed: 1 });
+    const { ctx, events, add } = setup({ minRatioTarget: 1, maxRatioTarget: 1, simultaneousSeed: 1 });
     const { torrent, hash } = add('a', { lastEvent: 'started' });
     torrent.seedState.uploaded = 900;
     const queued = add('b', { active: false, seeding: false });
@@ -233,7 +233,7 @@ describe('announceForTorrent', () => {
   });
 
   it('keeps a completed torrent active when slots are unlimited and only reports completion once', async () => {
-    const { ctx, events, add } = setup({ uploadRatioTarget: 1, simultaneousSeed: -1 });
+    const { ctx, events, add } = setup({ minRatioTarget: 1, maxRatioTarget: 1, simultaneousSeed: -1 });
     const { torrent, hash } = add('a', { lastEvent: 'started' });
     torrent.seedState.uploaded = 1000;
     add('b', { active: false, seeding: false });

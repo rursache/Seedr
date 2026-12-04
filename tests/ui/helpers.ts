@@ -71,6 +71,8 @@ export function listedTorrent(overrides: Record<string, unknown> = {}) {
     uploadRate: 0,
     consecutiveFailures: 0,
     addedIndex: 0,
+    ratioTarget: null,
+    ratioTargetOverridden: false,
     ...overrides,
   };
 }

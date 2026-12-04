@@ -17,6 +17,8 @@ export interface TorrentListItem {
   uploadRate: number;
   consecutiveFailures: number;
   addedIndex: number;
+  ratioTarget: number | null;
+  ratioTargetOverridden: boolean;
 }
 
 export interface TorrentStatusView extends Omit<TorrentRuntimeState, 'meta' | 'peerId'> {
@@ -24,6 +26,8 @@ export interface TorrentStatusView extends Omit<TorrentRuntimeState, 'meta' | 'p
   peerId: string;
   uploadRate: number;
   reportedUploaded: number;
+  ratioTarget: number | null;
+  ratioTargetOverridden: boolean;
 }
 
 export interface PortCheckNode {

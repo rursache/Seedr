@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { AppConfig, TorrentMeta, TorrentRuntimeState } from '@src/types/index.js';
+import type { AppConfig, TorrentMeta, TorrentRuntimeState, TorrentSeedState } from '@src/types/index.js';
 import { makeManagedTorrent, makeMeta, makeProfile, makeSeedState } from '@tests/helpers/fixtures.js';
 import { createTestManager } from '@tests/helpers/seed-manager.js';
 
@@ -127,6 +127,25 @@ describe('addTorrent', () => {
     const torrent = ctx.torrents.get(hashOf('a'))!;
     expect(torrent.seedState).toBe(persisted);
     expect(torrent.announceCount).toBe(9);
+  });
+
+  it('keeps a persisted ratio roll and draws one for state saved without it', () => {
+    const { ctx } = setup();
+    ctx.state.torrents[hashOf('a')] = makeSeedState({ infoHash: hashOf('a'), ratioRoll: 0.25 });
+    const legacy = makeSeedState({ infoHash: hashOf('b') }) as Partial<TorrentSeedState>;
+    delete legacy.ratioRoll;
+    ctx.state.torrents[hashOf('b')] = legacy as TorrentSeedState;
+
+    addTorrent(ctx, '/torrents/a.torrent');
+    addTorrent(ctx, '/torrents/b.torrent');
+    addTorrent(ctx, '/torrents/c.torrent');
+
+    expect(ctx.torrents.get(hashOf('a'))!.seedState.ratioRoll).toBe(0.25);
+    for (const id of ['b', 'c']) {
+      const roll = ctx.torrents.get(hashOf(id))!.seedState.ratioRoll;
+      expect(roll).toBeGreaterThanOrEqual(0);
+      expect(roll).toBeLessThan(1);
+    }
   });
 
   it('only touches bandwidth and the scheduler while running', () => {

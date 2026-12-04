@@ -3,6 +3,7 @@ import { writeFileSync, unlinkSync } from 'node:fs';
 import { resolve, basename } from 'node:path';
 import { TORRENTS_DIR } from '../../config/paths.js';
 import type { SeedManager } from '../../engine/seed-manager.js';
+import { isValidRatioOverride } from '../../engine/ratio-target.js';
 
 const INFO_HASH_RE = /^[0-9a-f]{40}$/i;
 
@@ -65,6 +66,29 @@ export function registerTorrentRoutes(server: FastifyInstance, seedManager: Seed
         return reply
           .status(500)
           .send({ error: 'Could not delete the .torrent file, so the torrent was left loaded' });
+      }
+
+      return { success: true };
+    }
+  );
+
+  server.put<{ Params: { infoHash: string }; Body: { ratioTarget?: unknown } }>(
+    '/api/torrents/:infoHash/ratio-target',
+    async (request, reply) => {
+      const { infoHash } = request.params;
+      if (!INFO_HASH_RE.test(infoHash)) {
+        return reply.status(400).send({ error: 'Invalid infoHash format' });
+      }
+
+      const target = request.body?.ratioTarget;
+      if (target !== null && (typeof target !== 'number' || !isValidRatioOverride(target))) {
+        return reply
+          .status(400)
+          .send({ error: 'ratioTarget must be null, -1 (unlimited) or a positive number' });
+      }
+
+      if (!seedManager.setTorrentRatioTarget(infoHash, target)) {
+        return reply.status(404).send({ error: 'Torrent not found' });
       }
 
       return { success: true };
