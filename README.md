@@ -51,16 +51,16 @@ Everything else about the setup is the same as upstream.
 
 ### Torrent list grouped by goal state
 
-The Torrents card is duplicated into one card per goal state, and each card keeps the torrents grouped by tracker under collapsible headers:
+The single Torrents card is replaced by one card per goal state, and each card keeps the torrents grouped by tracker under collapsible headers:
 
 - **Seeding (Ratio + Seeding Time)**: both goals pending
 - **Seeding (Ratio)**: seed time reached, ratio pending
 - **Seeding (Seeding Time)**: ratio reached, announcing without upload until the seed time goal
-- **Seeding (No Goal)**: only shown when a torrent has no goal at all
+- **Seeding (No Goal)**: torrents with neither a ratio nor a seed time goal
 - **Completed**: both goals met, with the deletion countdown when a delay is set
 - **Excluded**: kind switched off or blacklisted tracker, never announced
 
-The five main cards always show, even when empty. Search and sort sit in the first card's header and apply to every card.
+The five main cards always show, even when empty, and Seeding (No Goal) only appears when it has torrents. Search and sort sit in the first card's header and apply to every card.
 
 ### Whitelist and blacklist shortcuts
 
