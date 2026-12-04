@@ -21,5 +21,8 @@ export function fromWire(t: TorrentStatusWire, index: number): TorrentInfo {
     addedIndex: index,
     ratioTarget: t.ratioTarget ?? null,
     ratioTargetOverridden: t.ratioTargetOverridden ?? false,
+    minSeedTime: t.minSeedTime ?? -1,
+    maxSeedTime: t.maxSeedTime ?? -1,
+    seedTimeOverridden: t.seedTimeOverridden ?? false,
   };
 }

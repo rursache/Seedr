@@ -36,6 +36,7 @@ export const stateSchema = z.object({
       ratioTargetOverride: z.number().optional(),
       seedTime: z.number().min(0).optional(),
       goalReachedAt: z.number().optional(),
+      seedTimeOverride: z.number().optional(),
     })
   ),
   lastSaved: z.number(),

@@ -26,6 +26,7 @@ export interface TorrentSeedState {
   ratioTargetOverride?: number;
   seedTime?: number;
   goalReachedAt?: number;
+  seedTimeOverride?: number;
 }
 
 export interface SeedState {

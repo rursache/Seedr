@@ -82,3 +82,48 @@ describe('setTorrentRatioTarget', () => {
     expect(manager.setTorrentRatioTarget('f'.repeat(40), 2)).toBe(false);
   });
 });
+
+describe('setTorrentSeedTime', () => {
+  const HOUR = 60 * 60 * 1000;
+
+  function seededFor(id: string, hours: number, overrides = {}) {
+    const torrent = makeManagedTorrent(id, { seeding: true, lastEvent: 'started', ...overrides });
+    torrent.seedState.seedTime = hours * HOUR;
+    return torrent;
+  }
+
+  it('finishes a torrent that already seeded longer than its own seed time', () => {
+    const manager = createManager({ minSeedTime: 72, maxSeedTime: 168 });
+    const torrent = seededFor('a', 30);
+    manager.torrents.set(torrent.seedState.infoHash, torrent);
+
+    expect(manager.setTorrentSeedTime(torrent.seedState.infoHash, 24)).toBe(true);
+
+    expect(torrent.completed).toBe(true);
+    expect(torrent.seedState.goalReachedAt).toBeDefined();
+    expect(manager.state.torrents[torrent.seedState.infoHash]).toBe(torrent.seedState);
+  });
+
+  it('holds a ratio-complete torrent until its own minimum, then -1 lifts the limit and null restores Settings', () => {
+    const manager = createManager({ minRatioTarget: 1, maxRatioTarget: 1, minSeedTime: 10 });
+    const torrent = seededFor('a', 20, { completed: true });
+    torrent.seedState.uploaded = torrent.meta.totalSize * 2;
+    manager.torrents.set(torrent.seedState.infoHash, torrent);
+    const hash = torrent.seedState.infoHash;
+
+    manager.setTorrentSeedTime(hash, 48);
+    expect(torrent.completed).toBe(true);
+    expect(torrent.seedState.goalReachedAt).toBeUndefined();
+
+    manager.setTorrentSeedTime(hash, -1);
+    expect(torrent.seedState.goalReachedAt).toBeDefined();
+
+    manager.setTorrentSeedTime(hash, null);
+    expect(torrent.seedState.seedTimeOverride).toBeUndefined();
+    expect(torrent.seedState.goalReachedAt).toBeDefined();
+  });
+
+  it('returns false for an unknown torrent', () => {
+    expect(createManager().setTorrentSeedTime('f'.repeat(40), 5)).toBe(false);
+  });
+});

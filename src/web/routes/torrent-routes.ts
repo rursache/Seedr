@@ -4,6 +4,7 @@ import { resolve, basename } from 'node:path';
 import { TORRENTS_DIR } from '../../config/paths.js';
 import type { SeedManager } from '../../engine/seed-manager.js';
 import { isValidRatioOverride } from '../../engine/ratio-target.js';
+import { isValidSeedTimeOverride } from '../../engine/seed-time-target.js';
 
 const INFO_HASH_RE = /^[0-9a-f]{40}$/i;
 
@@ -88,6 +89,29 @@ export function registerTorrentRoutes(server: FastifyInstance, seedManager: Seed
       }
 
       if (!seedManager.setTorrentRatioTarget(infoHash, target)) {
+        return reply.status(404).send({ error: 'Torrent not found' });
+      }
+
+      return { success: true };
+    }
+  );
+
+  server.put<{ Params: { infoHash: string }; Body: { seedTime?: unknown } }>(
+    '/api/torrents/:infoHash/seed-time',
+    async (request, reply) => {
+      const { infoHash } = request.params;
+      if (!INFO_HASH_RE.test(infoHash)) {
+        return reply.status(400).send({ error: 'Invalid infoHash format' });
+      }
+
+      const hours = request.body?.seedTime;
+      if (hours !== null && (typeof hours !== 'number' || !isValidSeedTimeOverride(hours))) {
+        return reply
+          .status(400)
+          .send({ error: 'seedTime must be null, -1 (no limit) or a positive number of hours' });
+      }
+
+      if (!seedManager.setTorrentSeedTime(infoHash, hours)) {
         return reply.status(404).send({ error: 'Torrent not found' });
       }
 

@@ -20,6 +20,9 @@ export interface TorrentListItem {
   addedIndex: number;
   ratioTarget: number | null;
   ratioTargetOverridden: boolean;
+  minSeedTime: number;
+  maxSeedTime: number;
+  seedTimeOverridden: boolean;
 }
 
 export interface TorrentStatusView extends Omit<TorrentRuntimeState, 'meta' | 'peerId'> {
@@ -29,6 +32,9 @@ export interface TorrentStatusView extends Omit<TorrentRuntimeState, 'meta' | 'p
   reportedUploaded: number;
   ratioTarget: number | null;
   ratioTargetOverridden: boolean;
+  minSeedTime: number;
+  maxSeedTime: number;
+  seedTimeOverridden: boolean;
 }
 
 export interface PortCheckNode {

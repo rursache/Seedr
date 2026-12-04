@@ -1,5 +1,6 @@
 import type { AppConfig, TorrentRuntimeState } from '../types/index.js';
 import { checkRatioTarget } from './eligibility.js';
+import { resolveSeedTimeLimits } from './seed-time-target.js';
 
 const HOUR_MS = 60 * 60 * 1000;
 
@@ -10,11 +11,13 @@ export function seedTimeOf(torrent: TorrentRuntimeState): number {
 }
 
 export function reachedMaxSeedTime(config: AppConfig, torrent: TorrentRuntimeState): boolean {
-  return config.maxSeedTime >= 0 && seedTimeOf(torrent) >= config.maxSeedTime * HOUR_MS;
+  const { maxSeedTime } = resolveSeedTimeLimits(config, torrent.seedState);
+  return maxSeedTime >= 0 && seedTimeOf(torrent) >= maxSeedTime * HOUR_MS;
 }
 
 export function meetsMinSeedTime(config: AppConfig, torrent: TorrentRuntimeState): boolean {
-  return config.minSeedTime <= 0 || seedTimeOf(torrent) >= config.minSeedTime * HOUR_MS;
+  const { minSeedTime } = resolveSeedTimeLimits(config, torrent.seedState);
+  return minSeedTime <= 0 || seedTimeOf(torrent) >= minSeedTime * HOUR_MS;
 }
 
 export function completionReason(config: AppConfig, torrent: TorrentRuntimeState): CompletionReason | null {

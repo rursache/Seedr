@@ -3,6 +3,7 @@ import type { PortCheckStatus, SeedrStatus, TorrentListItem, TorrentRuntimeState
 import { infoHashToHex } from '../torrents/torrent-parser.js';
 import type { SeedContext } from './seed-context.js';
 import { resolveRatioTarget } from './ratio-target.js';
+import { resolveSeedTimeLimits } from './seed-time-target.js';
 
 export interface StatusExtras {
   startTime: number;
@@ -13,6 +14,8 @@ function ratioGoalView(ctx: SeedContext, torrent: TorrentRuntimeState) {
   return {
     ratioTarget: resolveRatioTarget(ctx.config, torrent.seedState),
     ratioTargetOverridden: torrent.seedState.ratioTargetOverride !== undefined,
+    ...resolveSeedTimeLimits(ctx.config, torrent.seedState),
+    seedTimeOverridden: torrent.seedState.seedTimeOverride !== undefined,
   };
 }
 

@@ -119,6 +119,30 @@ describe('Torrent Routes', () => {
     expect((await server.inject({ method: 'PUT', url, payload: { ratioTarget: 2 } })).statusCode).toBe(404);
   });
 
+  it('PUT /api/torrents/:infoHash/seed-time sets, disables or clears a per torrent seed time', async () => {
+    const hash = 'a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2';
+    const url = `/api/torrents/${hash}/seed-time`;
+
+    for (const seedTime of [72, -1, null]) {
+      expect((await server.inject({ method: 'PUT', url, payload: { seedTime } })).statusCode).toBe(200);
+      expect(mockSM.setTorrentSeedTime).toHaveBeenLastCalledWith(hash, seedTime);
+    }
+  });
+
+  it('PUT /api/torrents/:infoHash/seed-time rejects invalid hours and unknown torrents', async () => {
+    const hash = 'a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2';
+    const url = `/api/torrents/${hash}/seed-time`;
+
+    for (const seedTime of [0, -2, 'ten']) {
+      expect((await server.inject({ method: 'PUT', url, payload: { seedTime } })).statusCode).toBe(400);
+    }
+    expect((await server.inject({ method: 'PUT', url, payload: {} })).statusCode).toBe(400);
+    expect(mockSM.setTorrentSeedTime).not.toHaveBeenCalled();
+
+    mockSM.setTorrentSeedTime.mockReturnValueOnce(false);
+    expect((await server.inject({ method: 'PUT', url, payload: { seedTime: 5 } })).statusCode).toBe(404);
+  });
+
   it('POST /api/torrents/:infoHash/announce returns 400 when engine not running', async () => {
     mockSM.isRunning.mockReturnValueOnce(false);
     const hash = 'a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2';

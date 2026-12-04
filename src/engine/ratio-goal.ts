@@ -3,6 +3,7 @@ import { checkTorrentEligible } from './eligibility.js';
 import { setCompleted } from './completion.js';
 import { completionReason } from './seed-goals.js';
 import { isValidRatioOverride } from './ratio-target.js';
+import { isValidSeedTimeOverride } from './seed-time-target.js';
 import type { SeedContext } from './seed-context.js';
 
 const logger = createLogger('ratio-goal');
@@ -39,6 +40,22 @@ export function setTorrentRatioTarget(ctx: SeedContext, hash: string, target: nu
   ctx.state.torrents[hash] = torrent.seedState;
 
   refreshTorrentCompletion(ctx, hash, 'torrent ratio target update');
+  ctx.rebalanceActiveTorrents();
+  return true;
+}
+
+export function setTorrentSeedTime(ctx: SeedContext, hash: string, hours: number | null): boolean {
+  const torrent = ctx.torrents.get(hash);
+  if (!torrent) return false;
+  if (hours !== null && !isValidSeedTimeOverride(hours)) {
+    throw new Error('Seed time must be -1 (no limit) or a positive number of hours');
+  }
+
+  if (hours === null) delete torrent.seedState.seedTimeOverride;
+  else torrent.seedState.seedTimeOverride = hours;
+  ctx.state.torrents[hash] = torrent.seedState;
+
+  refreshTorrentCompletion(ctx, hash, 'torrent seed time update');
   ctx.rebalanceActiveTorrents();
   return true;
 }

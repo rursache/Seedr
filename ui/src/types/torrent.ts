@@ -18,6 +18,9 @@ export interface TorrentInfo {
   addedIndex: number;
   ratioTarget: number | null;
   ratioTargetOverridden: boolean;
+  minSeedTime: number;
+  maxSeedTime: number;
+  seedTimeOverridden: boolean;
 }
 
 export interface TorrentStatusWire {
@@ -35,6 +38,9 @@ export interface TorrentStatusWire {
   consecutiveFailures?: number;
   ratioTarget?: number | null;
   ratioTargetOverridden?: boolean;
+  minSeedTime?: number;
+  maxSeedTime?: number;
+  seedTimeOverridden?: boolean;
 }
 
 export type TorrentStatus = 'seeding' | 'error' | 'waiting' | 'completed';

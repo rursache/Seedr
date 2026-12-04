@@ -52,6 +52,15 @@ export async function putRatioTarget(infoHash: string, ratioTarget: number | nul
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
 }
 
+export async function putSeedTime(infoHash: string, seedTime: number | null): Promise<void> {
+  const res = await fetch(`/api/torrents/${infoHash}/seed-time`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ seedTime }),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+}
+
 export const deleteTorrent = (infoHash: string) => send(`/api/torrents/${infoHash}`, 'DELETE');
 export const getEvents = () => getJson<SeedrEvent[]>('/api/events');
 export const deleteEvents = () => send('/api/events', 'DELETE');

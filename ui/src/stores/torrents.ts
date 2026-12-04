@@ -67,6 +67,15 @@ export function createTorrentsSlice(config: Ref<AppConfig | null>) {
     }
   }
 
+  async function setSeedTime(infoHash: string, seedTime: number | null): Promise<boolean> {
+    try {
+      await api.putSeedTime(infoHash, seedTime);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   async function removeTorrent(infoHash: string) {
     torrents.value = torrents.value.filter((t) => t.infoHash !== infoHash);
     try {
@@ -94,5 +103,6 @@ export function createTorrentsSlice(config: Ref<AppConfig | null>) {
     forceAnnounce,
     removeTorrent,
     setRatioTarget,
+    setSeedTime,
   };
 }
