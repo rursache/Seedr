@@ -16,6 +16,8 @@ export interface AppConfig {
   deleteCompletedAfterDays: number;
   privateTrackers: string[];
   publicTrackers: string[];
+  seedPrivateTorrents: boolean;
+  seedPublicTorrents: boolean;
   showFileName: boolean;
   theme: string;
   colorStyle: 'auto' | 'light' | 'dark';

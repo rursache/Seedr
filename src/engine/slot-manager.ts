@@ -1,7 +1,7 @@
 import type { AnnounceEvent, TorrentRuntimeState } from '../types/index.js';
 import { createLogger } from '../shared/logger.js';
 import { isRotationEligible } from './eligibility.js';
-import { isGoalReached, isSkippedPublic } from './seed-goals.js';
+import { isGoalReached, isExcluded } from './seed-goals.js';
 import type { SeedContext } from './seed-context.js';
 
 const logger = createLogger('slot-manager');
@@ -96,7 +96,7 @@ export function activateTorrentsOwingSeedTime(ctx: SeedContext): void {
 
 export function releaseSkippedTorrents(ctx: SeedContext): void {
   for (const [hash, torrent] of ctx.torrents) {
-    if (torrent.active && isSkippedPublic(ctx.config, torrent)) deactivateTorrent(ctx, hash);
+    if (torrent.active && isExcluded(ctx.config, torrent)) deactivateTorrent(ctx, hash);
   }
 }
 

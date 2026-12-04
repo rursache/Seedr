@@ -82,7 +82,7 @@ describe('Seedr store socket bindings', () => {
       ratioTargetOverridden: false,
       seedTimeTarget: null,
       seedTimeOverridden: false,
-      skippedPublic: false,
+      excluded: false,
       goalReached: false,
       goalPhase: 'ratioAndSeedTime',
       deletesAt: null,

@@ -23,7 +23,7 @@ export function fromWire(t: TorrentStatusWire, index: number): TorrentInfo {
     ratioTargetOverridden: t.ratioTargetOverridden ?? false,
     seedTimeTarget: t.seedTimeTarget ?? null,
     seedTimeOverridden: t.seedTimeOverridden ?? false,
-    skippedPublic: t.skippedPublic ?? false,
+    excluded: t.excluded ?? false,
     goalReached: t.goalReached ?? false,
     goalPhase: t.goalPhase ?? 'ratioAndSeedTime',
     deletesAt: t.deletesAt ?? null,

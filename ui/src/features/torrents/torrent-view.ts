@@ -16,7 +16,7 @@ const PHASE_BLOCKS: Array<Omit<TorrentGroupView, 'torrents'>> = [
   { key: 'seedTime', name: 'Seeding (Seeding Time)', subtitle: 'ratio reached, announcing without upload' },
   { key: 'noGoal', name: 'Seeding (No Goal)', subtitle: 'no ratio or seed time goal set' },
   { key: 'completed', name: 'Completed', subtitle: 'both goals reached, deleted after the delay if one is set' },
-  { key: 'excluded', name: 'Excluded', subtitle: 'public or blacklisted tracker, never announced' },
+  { key: 'excluded', name: 'Excluded', subtitle: 'excluded by the private and public tracker settings, never announced' },
 ];
 
 export function filterTorrents(

@@ -25,19 +25,19 @@ export function seedTimeReached(config: AppConfig, torrent: TorrentRuntimeState)
   return target === null || seedTimeOf(torrent) >= target * HOUR_MS;
 }
 
-export function isSkippedPublic(config: AppConfig, torrent: TorrentRuntimeState): boolean {
+export function isExcluded(config: AppConfig, torrent: TorrentRuntimeState): boolean {
   return !shouldSeed(config, torrent.meta, torrent.seedState);
 }
 
 export function completionReason(config: AppConfig, torrent: TorrentRuntimeState): CompletionReason | null {
-  if (isSkippedPublic(config, torrent)) return 'public';
+  if (isExcluded(config, torrent)) return 'public';
   if (hasRatioGoal(config, torrent)) return checkRatioTarget(config, torrent) ? 'ratio' : null;
   if (hasSeedTimeGoal(config, torrent) && seedTimeReached(config, torrent)) return 'seedTime';
   return null;
 }
 
 export function isGoalReached(config: AppConfig, torrent: TorrentRuntimeState): boolean {
-  return torrent.completed && (isSkippedPublic(config, torrent) || seedTimeReached(config, torrent));
+  return torrent.completed && (isExcluded(config, torrent) || seedTimeReached(config, torrent));
 }
 
 export function syncGoalReached(config: AppConfig, torrent: TorrentRuntimeState, now: number): void {
@@ -62,7 +62,7 @@ export function accrueSeedTime(torrents: Iterable<TorrentRuntimeState>, elapsedM
 }
 
 export function goalPhase(config: AppConfig, torrent: TorrentRuntimeState): GoalPhase {
-  if (isSkippedPublic(config, torrent)) return 'excluded';
+  if (isExcluded(config, torrent)) return 'excluded';
   if (isGoalReached(config, torrent)) return 'completed';
   const ratioPending = hasRatioGoal(config, torrent) && !torrent.completed;
   const seedTimePending = !seedTimeReached(config, torrent);

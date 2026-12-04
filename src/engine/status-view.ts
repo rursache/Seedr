@@ -19,7 +19,7 @@ function ratioGoalView(ctx: SeedContext, torrent: TorrentRuntimeState) {
     ratioTargetOverridden: torrent.seedState.ratioTargetOverride !== undefined,
     seedTimeTarget: resolveSeedTimeTarget(ctx.config, torrent.seedState),
     seedTimeOverridden: torrent.seedState.seedTimeOverride !== undefined,
-    skippedPublic: !shouldSeed(ctx.config, torrent.meta, torrent.seedState),
+    excluded: !shouldSeed(ctx.config, torrent.meta, torrent.seedState),
     goalReached: isGoalReached(ctx.config, torrent),
     goalPhase: goalPhase(ctx.config, torrent),
     deletesAt: deletionDueAt(ctx.config, torrent),

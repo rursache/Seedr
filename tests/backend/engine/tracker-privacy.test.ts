@@ -1,7 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import { hostMatches, isPrivateTorrent, shouldSeed, trackerHost } from '@src/engine/tracker-privacy.js';
 
-const lists = (privateTrackers: string[] = [], publicTrackers: string[] = []) => ({ privateTrackers, publicTrackers });
+const lists = (privateTrackers: string[] = [], publicTrackers: string[] = []) => ({
+  privateTrackers,
+  publicTrackers,
+  seedPrivateTorrents: true,
+  seedPublicTorrents: false,
+});
 const meta = (isPrivate: boolean, ...trackers: string[]) => ({ isPrivate, trackers });
 
 describe('trackerHost and hostMatches', () => {
@@ -40,5 +45,16 @@ describe('shouldSeed', () => {
     expect(shouldSeed(lists(), meta(false, 'https://a.io/x'), { privacyOverride: 'private' })).toBe(true);
     expect(shouldSeed(lists(), meta(true, 'https://a.io/x'), { privacyOverride: 'public' })).toBe(false);
     expect(shouldSeed(lists(), meta(true, 'https://a.io/x'), {})).toBe(true);
+  });
+
+  it('seeds private and public torrents according to the two Settings switches', () => {
+    const policy = (seedPrivateTorrents: boolean, seedPublicTorrents: boolean) => ({
+      ...lists(),
+      seedPrivateTorrents,
+      seedPublicTorrents,
+    });
+    expect(shouldSeed(policy(false, true), meta(true, 'https://a.io/x'), {})).toBe(false);
+    expect(shouldSeed(policy(false, true), meta(false, 'https://a.io/x'), {})).toBe(true);
+    expect(shouldSeed(policy(false, false), meta(true, 'https://a.io/x'), { privacyOverride: 'private' })).toBe(true);
   });
 });

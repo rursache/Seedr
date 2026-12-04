@@ -70,7 +70,7 @@ describe('addTorrent', () => {
     expect(torrent.completed).toBe(true);
     expect(torrent.seedState.goalReachedAt).toBeDefined();
     expect(ctx.scheduler.schedule).not.toHaveBeenCalled();
-    expect(completed).toEqual([{ infoHash: hashOf('a'), name: 'torrent-a', reason: 'Public tracker, not seeded' }]);
+    expect(completed).toEqual([{ infoHash: hashOf('a'), name: 'torrent-a', reason: 'Excluded by the private and public tracker settings' }]);
   });
 
   it('keeps the original deletion countdown of a public torrent across restarts', () => {

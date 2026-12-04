@@ -7,6 +7,7 @@ import { getTorrentStatusBadge } from './torrent-status';
 import RatioGoal from './RatioGoal.vue';
 import SeedTimeGoal from './SeedTimeGoal.vue';
 import TrackerShortcuts from './TrackerShortcuts.vue';
+import InlineIcon from '@/components/ui/InlineIcon.vue';
 
 const props = defineProps<{ torrent: TorrentInfo; showFileName: boolean }>();
 
@@ -68,16 +69,17 @@ function announce() {
         <span class="hidden sm:inline text-content-faint" title="Reported to tracker">Reported: {{ formatBytes(torrent.reportedUploaded) }}</span>
         <RatioGoal :torrent="torrent" />
         <SeedTimeGoal :torrent="torrent" />
-        <span v-if="torrent.deletesAt !== null" class="text-danger-accent" title="Deleted automatically after its goal, see Settings">
-          Deletes in {{ formatDuration(Math.max(0, torrent.deletesAt - Date.now())) }}
+        <span v-if="torrent.deletesAt !== null" class="inline-flex items-center gap-1 text-danger-accent" title="Deleted automatically after its goal, see Settings">
+          <InlineIcon name="trash" label="Deletion countdown" />
+          {{ formatDuration(Math.max(0, torrent.deletesAt - Date.now())) }}
         </span>
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <button
-          v-if="torrent.skippedPublic"
+          v-if="torrent.excluded"
           @click="setPrivacy('private')"
           class="text-xs text-content-muted hover:text-primary-accent bg-primary-strong/5 hover:bg-primary-strong/10 border border-primary-strong/10 hover:border-primary-strong/20 px-2.5 py-1 rounded-lg transition-all"
-          title="Public tracker: not seeded and deleted after the delay. Click to seed it like a private one"
+          title="Excluded by the tracker settings: not seeded and deleted after the delay. Click to seed it anyway"
         >Seed anyway</button>
         <button
           v-else-if="torrent.privacyOverride === 'private'"

@@ -10,6 +10,7 @@ const store = useSeedrStore();
 <template>
   <GoalEditor
     label="Ratio"
+    icon="ratio"
     :current="formatRatio(torrent.uploaded, torrent.size)"
     :display="formatRatioGoal(torrent.ratioTarget)"
     :overridden="torrent.ratioTargetOverridden"

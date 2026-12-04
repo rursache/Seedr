@@ -155,6 +155,8 @@ describe('settingsWarnings', () => {
     deleteCompletedAfterDays: -1,
     privateTrackers: [],
     publicTrackers: [],
+    seedPrivateTorrents: true,
+    seedPublicTorrents: false,
     showFileName: true,
     theme: 'midnight',
     colorStyle: 'auto' as const,

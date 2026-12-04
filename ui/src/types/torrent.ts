@@ -23,7 +23,7 @@ export interface TorrentInfo {
   ratioTargetOverridden: boolean;
   seedTimeTarget: number | null;
   seedTimeOverridden: boolean;
-  skippedPublic: boolean;
+  excluded: boolean;
   goalReached: boolean;
   goalPhase: GoalPhase;
   deletesAt: number | null;
@@ -47,7 +47,7 @@ export interface TorrentStatusWire {
   ratioTargetOverridden?: boolean;
   seedTimeTarget?: number | null;
   seedTimeOverridden?: boolean;
-  skippedPublic?: boolean;
+  excluded?: boolean;
   goalReached?: boolean;
   goalPhase?: GoalPhase;
   deletesAt?: number | null;

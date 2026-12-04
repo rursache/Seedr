@@ -74,10 +74,10 @@ describe('getTorrentStatusBadge', () => {
   });
 });
 
-describe('getTorrentStatusBadge for public torrents', () => {
-  it('labels a skipped public torrent Public rather than Completed', () => {
-    const badge = getTorrentStatusBadge(makeTorrent({ completed: true, skippedPublic: true }), true, false);
-    expect(badge.label).toBe('Public');
+describe('getTorrentStatusBadge for excluded torrents', () => {
+  it('labels an excluded torrent Excluded rather than Completed', () => {
+    const badge = getTorrentStatusBadge(makeTorrent({ completed: true, excluded: true }), true, false);
+    expect(badge.label).toBe('Excluded');
   });
 });
 

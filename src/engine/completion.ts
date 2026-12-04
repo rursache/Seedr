@@ -8,7 +8,7 @@ const logger = createLogger('completion');
 const REASON_TEXT: Record<CompletionReason, string> = {
   ratio: 'Ratio target reached',
   seedTime: 'Seed time reached',
-  public: 'Public tracker, not seeded',
+  public: 'Excluded by the private and public tracker settings',
 };
 
 export function setCompleted(ctx: SeedContext, hash: string, completed: boolean, now = Date.now()): boolean {

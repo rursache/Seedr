@@ -26,6 +26,8 @@ const DEFAULT_FORM: AppConfig = {
   deleteCompletedAfterDays: -1,
   privateTrackers: [],
   publicTrackers: [],
+  seedPrivateTorrents: true,
+  seedPublicTorrents: false,
   showFileName: true,
   theme: DEFAULT_THEME,
   colorStyle: DEFAULT_COLOR_STYLE,

@@ -154,6 +154,18 @@ describe('completion across sessions and config changes', () => {
     expect(torrent.seedState.goalReachedAt).toBeDefined();
   });
 
+  it('starts seeding public torrents when the Settings switch allows them', async () => {
+    const { ctx, add } = setup({ simultaneousSeed: -1 });
+    const { torrent, hash } = add('a', { active: false });
+    torrent.meta.isPrivate = false;
+    await ctx.updateConfig({ seedPublicTorrents: false });
+    expect(torrent).toMatchObject({ completed: true, active: false });
+
+    await ctx.updateConfig({ seedPublicTorrents: true });
+
+    expect(ctx.torrents.get(hash)).toMatchObject({ completed: false, active: true });
+  });
+
   it('rejects a min seed time above the max before changing anything', async () => {
     const { ctx } = setup();
 

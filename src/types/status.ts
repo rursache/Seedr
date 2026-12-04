@@ -24,7 +24,7 @@ export interface TorrentListItem {
   ratioTargetOverridden: boolean;
   seedTimeTarget: number | null;
   seedTimeOverridden: boolean;
-  skippedPublic: boolean;
+  excluded: boolean;
   goalReached: boolean;
   goalPhase: GoalPhase;
   deletesAt: number | null;
@@ -40,7 +40,7 @@ export interface TorrentStatusView extends Omit<TorrentRuntimeState, 'meta' | 'p
   ratioTargetOverridden: boolean;
   seedTimeTarget: number | null;
   seedTimeOverridden: boolean;
-  skippedPublic: boolean;
+  excluded: boolean;
   goalReached: boolean;
   goalPhase: GoalPhase;
   deletesAt: number | null;

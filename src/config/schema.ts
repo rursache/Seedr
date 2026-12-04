@@ -22,6 +22,8 @@ export const configSchema = z.object({
   deleteCompletedAfterDays: optionalNonNegative,
   privateTrackers: trackerList,
   publicTrackers: trackerList,
+  seedPrivateTorrents: z.boolean().default(true),
+  seedPublicTorrents: z.boolean().default(false),
   showFileName: z.boolean().default(true),
   theme: z.string().min(1).max(32).regex(/^[a-z0-9-]+$/).default('midnight'),
   colorStyle: z.enum(['auto', 'light', 'dark']).default('auto'),

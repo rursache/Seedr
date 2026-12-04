@@ -4,7 +4,7 @@ export interface TorrentStatusInput {
   completed: boolean;
   lastFailureTransient: boolean;
   consecutiveFailures: number;
-  skippedPublic?: boolean;
+  excluded?: boolean;
   goalReached?: boolean;
 }
 
@@ -19,8 +19,8 @@ export function getTorrentStatusBadge(
   running: boolean | undefined,
   eligible: boolean
 ): TorrentStatusBadge {
-  if (torrent.skippedPublic) {
-    return { label: 'Public', class: 'bg-surface-input text-content-muted border border-line/50', title: 'Public tracker: never announced, deleted after the delay unless you click Seed anyway' };
+  if (torrent.excluded) {
+    return { label: 'Excluded', class: 'bg-surface-input text-content-muted border border-line/50', title: 'Excluded by the private and public tracker settings: never announced, deleted after the delay unless you click Seed anyway' };
   }
   if (torrent.completed && !torrent.goalReached) {
     return { label: 'Ratio met', class: 'bg-info-soft/50 text-info-accent border border-info-soft-line/50', title: 'Ratio goal reached: no more upload, but it keeps announcing as a seeder until its seed goal' };

@@ -58,6 +58,8 @@ export function fullConfig(overrides: Record<string, unknown> = {}) {
     deleteCompletedAfterDays: 3,
     privateTrackers: ['tracker.example.org'],
     publicTrackers: [],
+    seedPrivateTorrents: true,
+    seedPublicTorrents: false,
     showFileName: false,
     theme: 'midnight',
     colorStyle: 'dark' as const,

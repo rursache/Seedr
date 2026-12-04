@@ -66,4 +66,8 @@ Chaque ligne affiche le nom de son tracker avec deux raccourcis : un clic ajoute
 
 ### Ratio et temps de seed regroupés
 
-Chaque ligne affiche **Ratio: actuel / objectif** et **Seeding: actuel / objectif** pour gagner de la place. Un clic sur l'objectif permet toujours de le remplacer pour ce torrent.
+Chaque ligne affiche le ratio et le temps de seed sous la forme **actuel / objectif**, précédés d'une petite icône (flèches pour le ratio, chronomètre pour le temps de seed, libellé complet au survol), et le compte à rebours de suppression avec une icône de corbeille en rouge. Un clic sur l'objectif permet toujours de le remplacer pour ce torrent.
+
+### Choix des torrents privés et publics
+
+Deux interrupteurs dans **Settings > Private and Public Trackers** : **Seed private torrents** (activé par défaut) et **Seed public torrents** (désactivé par défaut). Les torrents d'un type désactivé vont dans le bloc **Excluded**, ne sont jamais annoncés et sont supprimés après le délai, sauf clic sur **Seed anyway**. Les listes blanche et noire décident toujours de ce qui compte comme privé.

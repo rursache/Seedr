@@ -10,7 +10,8 @@ const store = useSeedrStore();
 
 <template>
   <GoalEditor
-    label="Seeding"
+    label="Seeding time"
+    icon="stopwatch"
     :current="formatDuration(torrent.seedTime)"
     :display="formatSeedTimeGoal(torrent.seedTimeTarget)"
     :overridden="torrent.seedTimeOverridden"

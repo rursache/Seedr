@@ -115,7 +115,9 @@ export async function updateConfig(
     updates.minSeedTime !== undefined ||
     updates.maxSeedTime !== undefined ||
     updates.privateTrackers !== undefined ||
-    updates.publicTrackers !== undefined
+    updates.publicTrackers !== undefined ||
+    updates.seedPrivateTorrents !== undefined ||
+    updates.seedPublicTorrents !== undefined
   ) {
     refreshGoalCompletion(ctx);
   }

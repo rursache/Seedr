@@ -27,6 +27,8 @@ export function makeConfig(overrides: Partial<AppConfig> = {}): AppConfig {
     deleteCompletedAfterDays: -1,
     privateTrackers: [],
     publicTrackers: [],
+    seedPrivateTorrents: true,
+    seedPublicTorrents: false,
     showFileName: true,
     theme: 'midnight',
     colorStyle: 'auto',

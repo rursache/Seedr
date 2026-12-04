@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { nextTick, ref } from 'vue';
+import InlineIcon, { type InlineIconName } from './InlineIcon.vue';
 
 const props = defineProps<{
   label: string;
+  icon: InlineIconName;
   current: string;
   display: string;
   overridden: boolean;
@@ -49,7 +51,8 @@ function submit() {
 
 <template>
   <span v-if="!editing" class="inline-flex items-center gap-1">
-    <span>{{ label }}: {{ current }} /</span>
+    <InlineIcon :name="icon" :label="label" />
+    <span :title="label">{{ current }} /</span>
     <button
       @click="startEditing"
       class="hover:text-content-strong underline decoration-dotted decoration-line underline-offset-2 transition-colors"
@@ -58,7 +61,8 @@ function submit() {
     <span v-if="overridden" class="text-[0.7rem] text-content-faint">(custom)</span>
   </span>
   <span v-else class="inline-flex items-center gap-1.5">
-    <span>{{ label }}: {{ current }} /</span>
+    <InlineIcon :name="icon" :label="label" />
+    <span :title="label">{{ current }} /</span>
     <input
       ref="input"
       v-model="draft"

@@ -1,6 +1,7 @@
 import type { AppConfig, TorrentMeta, TorrentSeedState } from '../types/index.js';
 
 export type TrackerLists = Pick<AppConfig, 'privateTrackers' | 'publicTrackers'>;
+export type SeedPolicy = TrackerLists & Pick<AppConfig, 'seedPrivateTorrents' | 'seedPublicTorrents'>;
 export type PrivacyOverride = 'private' | 'public';
 
 export function trackerHost(url: string): string | null {
@@ -29,10 +30,10 @@ export function isPrivateTorrent(lists: TrackerLists, meta: Pick<TorrentMeta, 'i
 }
 
 export function shouldSeed(
-  lists: TrackerLists,
+  policy: SeedPolicy,
   meta: Pick<TorrentMeta, 'isPrivate' | 'trackers'>,
   seedState: Pick<TorrentSeedState, 'privacyOverride'>
 ): boolean {
   if (seedState.privacyOverride) return seedState.privacyOverride === 'private';
-  return isPrivateTorrent(lists, meta);
+  return isPrivateTorrent(policy, meta) ? policy.seedPrivateTorrents : policy.seedPublicTorrents;
 }
