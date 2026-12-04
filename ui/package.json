@@ -24,7 +24,8 @@
     "vite": "^8.4.0"
   },
   "overrides": {
-    "typescript": "$typescript"
+    "typescript": "$typescript",
+    "ws": "^8.23.0"
   },
   "engines": {
     "node": ">=26"
