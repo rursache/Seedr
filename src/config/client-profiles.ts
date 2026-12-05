@@ -1,4 +1,4 @@
-import { readFileSync, existsSync, readdirSync, copyFileSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync, writeFileSync, renameSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { createLogger } from '../shared/logger.js';
 import { BUNDLED_CLIENTS_DIR, CLIENTS_DIR } from './paths.js';
@@ -15,22 +15,32 @@ export function syncBundledClients(): void {
   const replaced: string[] = [];
 
   for (const file of bundled) {
-    const source = join(BUNDLED_CLIENTS_DIR, file);
     const target = join(CLIENTS_DIR, file);
+    try {
+      const contents = readFileSync(join(BUNDLED_CLIENTS_DIR, file));
+      const existed = existsSync(target);
+      if (existed && contents.equals(readFileSync(target))) continue;
 
-    if (!existsSync(target)) {
-      added.push(file);
-    } else if (readFileSync(source).equals(readFileSync(target))) {
-      continue;
-    } else {
-      replaced.push(file);
+      replaceFileContents(target, contents);
+      (existed ? replaced : added).push(file);
+    } catch (error) {
+      logger.warn({ file, error }, 'Could not sync bundled client profile');
     }
-
-    copyFileSync(source, target);
   }
 
   if (added.length > 0 || replaced.length > 0) {
     logger.info({ added, replaced }, 'Synced bundled client profiles');
+  }
+}
+
+function replaceFileContents(target: string, contents: Buffer): void {
+  const temp = `${target}.${process.pid}.tmp`;
+  try {
+    writeFileSync(temp, contents);
+    renameSync(temp, target);
+  } catch (error) {
+    rmSync(temp, { force: true });
+    throw error;
   }
 }
 

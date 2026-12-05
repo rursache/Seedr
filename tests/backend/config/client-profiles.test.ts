@@ -1,11 +1,11 @@
 import { beforeEach, describe, it, expect } from 'vitest';
-import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { useTempConfigEnv } from '@tests/helpers/config-env.js';
 
 const env = useTempConfigEnv('client-profiles');
 
-const { listClientFiles } = await import('@src/config/client-profiles.js');
+const { listClientFiles, syncBundledClients } = await import('@src/config/client-profiles.js');
 const { loadConfig } = await import('@src/config/config-store.js');
 
 describe('listClientFiles', () => {
@@ -70,5 +70,60 @@ describe('bundled client profile sync', () => {
     expect(existsSync(custom)).toBe(true);
     expect(readFileSync(custom, 'utf-8')).toBe('{"custom":true}');
     expect(listClientFiles()).toContain('my-own-client.client');
+  });
+
+  const bundledContents = (file: string) => readFileSync(join(resolve('clients'), file), 'utf-8');
+  const runningAsRoot = process.getuid?.() === 0;
+
+  it('should leave an up to date profile untouched', () => {
+    syncBundledClients();
+    const target = join(env.clientsDir, bundled[0]!);
+    const before = statSync(target);
+
+    syncBundledClients();
+
+    expect(statSync(target).ino).toBe(before.ino);
+    expect(statSync(target).mtimeMs).toBe(before.mtimeMs);
+  });
+
+  it('should leave no temporary files behind', () => {
+    writeFileSync(join(env.clientsDir, bundled[0]!), '{"stale":true}');
+
+    syncBundledClients();
+
+    expect(readdirSync(env.clientsDir).sort()).toEqual([...bundled].sort());
+  });
+
+  it('should write profiles the running user owns and can update', () => {
+    syncBundledClients();
+
+    const stats = statSync(join(env.clientsDir, bundled[0]!));
+    expect(stats.uid).toBe(process.getuid!());
+    expect(stats.mode & 0o600).toBe(0o600);
+  });
+
+  it.skipIf(runningAsRoot)('should replace a drifted profile even when the file itself is read only', () => {
+    const target = join(env.clientsDir, bundled[0]!);
+    writeFileSync(target, '{"stale":true}');
+    chmodSync(target, 0o444);
+
+    syncBundledClients();
+
+    expect(readFileSync(target, 'utf-8')).toBe(bundledContents(bundled[0]!));
+  });
+
+  it.skipIf(runningAsRoot)('should keep starting with the existing profiles when the folder is not writable', () => {
+    const [stale, ...rest] = bundled;
+    writeFileSync(join(env.clientsDir, stale!), '{"stale":true}');
+    for (const f of rest) writeFileSync(join(env.clientsDir, f), bundledContents(f));
+    chmodSync(env.clientsDir, 0o555);
+
+    try {
+      expect(() => loadConfig()).not.toThrow();
+      expect(readFileSync(join(env.clientsDir, stale!), 'utf-8')).toBe('{"stale":true}');
+      expect(listClientFiles()).toEqual([...bundled].sort());
+    } finally {
+      chmodSync(env.clientsDir, 0o755);
+    }
   });
 });
