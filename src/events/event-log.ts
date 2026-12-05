@@ -1,4 +1,5 @@
 import { DatabaseSync } from 'node:sqlite';
+import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { DATA_DIR } from '../config/paths.js';
 import { createLogger } from '../shared/logger.js';
@@ -23,18 +24,7 @@ export class EventLog {
   private insertsSincePrune = 0;
 
   constructor(dataDir: string = DATA_DIR) {
-    this.db = new DatabaseSync(join(dataDir, 'events.db'));
-    this.db.exec('PRAGMA journal_mode = WAL');
-    this.db.exec('PRAGMA synchronous = NORMAL');
-    this.db.exec(`
-      CREATE TABLE IF NOT EXISTS events (
-        id   INTEGER PRIMARY KEY AUTOINCREMENT,
-        type TEXT    NOT NULL,
-        data TEXT    NOT NULL,
-        time INTEGER NOT NULL
-      )
-    `);
-    this.db.exec('CREATE INDEX IF NOT EXISTS events_time ON events(time)');
+    this.db = openOnDisk(dataDir, join(dataDir, 'events.db')) ?? prepareSchema(new DatabaseSync(':memory:'));
     this.prune();
   }
 
@@ -104,6 +94,47 @@ export class EventLog {
       this.db.close();
     } catch {}
   }
+}
+
+function openOnDisk(dataDir: string, path: string): DatabaseSync | null {
+  let db: DatabaseSync | null = null;
+  try {
+    mkdirSync(dataDir, { recursive: true });
+    db = new DatabaseSync(path);
+    useWriteAheadLog(db, path);
+    return prepareSchema(db);
+  } catch (err) {
+    try {
+      db?.close();
+    } catch {}
+    logger.error(
+      { err, path },
+      'Could not open the event log database, so events are kept in memory until Seedr restarts. Make sure the data folder exists and is writable by the user Seedr runs as (PUID/PGID in Docker)'
+    );
+    return null;
+  }
+}
+
+function useWriteAheadLog(db: DatabaseSync, path: string): void {
+  try {
+    db.exec('PRAGMA journal_mode = WAL');
+  } catch (err) {
+    logger.warn({ err, path }, 'The data folder does not support write ahead logging, using the default journal');
+  }
+  db.exec('PRAGMA synchronous = NORMAL');
+}
+
+function prepareSchema(db: DatabaseSync): DatabaseSync {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS events (
+      id   INTEGER PRIMARY KEY AUTOINCREMENT,
+      type TEXT    NOT NULL,
+      data TEXT    NOT NULL,
+      time INTEGER NOT NULL
+    )
+  `);
+  db.exec('CREATE INDEX IF NOT EXISTS events_time ON events(time)');
+  return db;
 }
 
 function safeParse(raw: string): unknown {

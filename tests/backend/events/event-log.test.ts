@@ -1,7 +1,11 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { mkdtempSync, rmSync, existsSync } from 'node:fs';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { mkdtempSync, rmSync, existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
+
+const logged = vi.hoisted(() => ({ error: vi.fn(), warn: vi.fn(), info: vi.fn(), debug: vi.fn() }));
+vi.mock('@src/shared/logger.js', () => ({ createLogger: () => logged }));
+
 import { EventLog } from '@src/events/event-log.js';
 
 let dir: string;
@@ -12,6 +16,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.clearAllMocks();
   log?.destroy();
   log = null;
   rmSync(dir, { recursive: true, force: true });
@@ -165,5 +170,34 @@ describe('EventLog', () => {
       const bytes = Buffer.byteLength(JSON.stringify(page), 'utf-8');
       expect(bytes).toBeLessThan(256 * 1024);
     });
+  });
+});
+
+describe('EventLog storage', () => {
+  it('creates a missing data folder and keeps events across restarts', () => {
+    const nested = join(dir, 'fresh', 'data');
+    const first = new EventLog(nested);
+    first.record('started', {});
+    first.destroy();
+
+    log = new EventLog(nested);
+
+    expect(existsSync(join(nested, 'events.db'))).toBe(true);
+    expect(log.list().map((e) => e.type)).toEqual(['started']);
+    expect(logged.error).not.toHaveBeenCalled();
+  });
+
+  it('keeps working in memory and logs why when the database cannot be opened', () => {
+    const notAFolder = join(dir, 'occupied');
+    writeFileSync(notAFolder, 'not a folder');
+
+    log = new EventLog(notAFolder);
+    log.record('started', { ok: true });
+
+    expect(log.list()).toEqual([expect.objectContaining({ type: 'started', data: { ok: true } })]);
+    expect(logged.error).toHaveBeenCalledWith(
+      expect.objectContaining({ path: join(notAFolder, 'events.db') }),
+      expect.stringMatching(/kept in memory.*writable by the user Seedr runs as/)
+    );
   });
 });
