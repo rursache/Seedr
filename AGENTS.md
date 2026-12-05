@@ -95,6 +95,9 @@ These matter more than anything else in the codebase, because a tracker fingerpr
 
 - The announce query comes from the profile template verbatim. Parameter order and per-client URL encoding (exclusion pattern and hex case) are part of the fingerprint, so never normalise, reorder or re-encode them
 - HTTP announces use `node:http`/`node:https` directly, not `fetch`, so only the profile's own headers (plus the mandatory `Host`) are sent. `fetch` adds browser style headers that real clients never send and that tracker anti-cheat (UNIT3D and similar) can flag
+- Every HTTP announce sends `Host` first, then the profile headers in profile order (`withHostFirst` in `tracker/http/http-transport.ts`), because libtorrent and libcurl put `Host` first
+- One qBittorrent profile per minor version, its latest patch. `pickDefaultClient` in `config/client-profiles.ts` picks the highest qBittorrent version by number, falls back to any profile, and throws `NoClientProfilesError` when there is none, which stops startup. A configured client whose file is gone is replaced the same way when the config loads
+- Profiles with `announceLocalAddresses` (the libtorrent ones) append `&ipv4=`/`&ipv6=` for private torrents only, built from the machine's own interface addresses in `network/local-addresses.ts` with libtorrent's `is_local` filter, plus the Linux `/proc/net/if_inet6` flags to drop non-preferred IPv6 addresses. Never use the externally looked up IP for these
 - Peer id and key regeneration follows each profile's `refreshOn` policy in `emulation/refresh-policy.ts`
 - Bundled profiles are copied into the data directory on every start and overwrite a changed copy, so custom profiles need their own filename
 

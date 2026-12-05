@@ -26,5 +26,6 @@
         { "name": "User-Agent", "value": "Deluge/2.1.1 libtorrent/1.2.15.0" },
         { "name": "Accept-Encoding", "value": "gzip" },
         { "name": "Connection", "value": "close" }
-    ]
+    ],
+    "announceLocalAddresses": true
 }

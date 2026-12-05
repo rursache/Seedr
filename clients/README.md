@@ -230,6 +230,16 @@ How many peers to request from the tracker.
 
 ---
 
+### `announceLocalAddresses`
+
+Optional, `false` when missing. When `true`, announces for private torrents get one `&ipv4=` per global IPv4 and one `&ipv6=` per global IPv6 address found on the machine's network interfaces, appended after the query in that order and escaped with the profile's `urlEncoder`. This mirrors libtorrent (qBittorrent, Deluge), which reports its listen addresses this way. Addresses libtorrent treats as local are skipped (RFC 1918, CGNAT `100.64/10`, link-local, loopback, IPv6 site-local and `fc00::/7`), and on Linux IPv6 addresses the kernel marks as deprecated, tentative or failed are skipped too. Non-libtorrent clients don't do this, so leave it out for them
+
+```json
+"announceLocalAddresses": true
+```
+
+---
+
 ### `requestHeaders`
 
 HTTP headers sent with every tracker announce, in exact order. The header names, values, and ordering are all fingerprinting vectors.
@@ -242,13 +252,13 @@ HTTP headers sent with every tracker announce, in exact order. The header names,
 ]
 ```
 
-Only the headers listed here are sent. Seedr uses raw `node:http`/`node:https` requests (not `fetch()`) specifically to avoid leaking extra default headers.
+Only the headers listed here are sent, after a `Host` header that Seedr always puts first, as libtorrent and libcurl do. Don't list `Host` in a profile, it is ignored. Seedr uses raw `node:http`/`node:https` requests (not `fetch()`) specifically to avoid leaking extra default headers.
 
 Header patterns by client family:
 
 | Client | User-Agent | Other Headers |
 |--------|-----------|---------------|
-| qBittorrent 5.1.4 | `qBittorrent/5.1.4` | `Accept-Encoding: gzip`, `Connection: close` |
+| qBittorrent 5.1.4, 5.2.4, 5.3.1 | `qBittorrent/5.x.y` | `Accept-Encoding: gzip`, `Connection: close` |
 | Deluge 2.1.1 | `Deluge/2.1.1 libtorrent/1.2.15.0` | `Accept-Encoding: gzip`, `Connection: close` |
 | Transmission 3.00 | `Transmission/3.00` | `Accept: */*`, `Accept-Encoding: deflate, gzip` |
 | uTorrent 3.5.4 | `uTorrent/354(111783378)(44498)` | `Accept-Encoding: gzip`, `Connection: Close` |
@@ -362,11 +372,11 @@ Use an existing `.client` file as a template and fill in all the fields.
 
 ---
 
-## Worked Example: qBittorrent 5.2.0
+## Worked Example: qBittorrent 5.4.0
 
 Let's walk through creating a profile for a hypothetical new qBittorrent version.
 
-**1. Peer ID prefix**: qBittorrent uses `-qB{major}{minor}{patch}0-`, so version 5.2.0 would be `-qB5200-`.
+**1. Peer ID prefix**: qBittorrent uses `-qB{major}{minor}{patch}0-`, so version 5.4.0 would be `-qB5400-`. A part of 10 or more becomes a letter (`A` for 10), so 5.0.10 would be `-qB50A0-`.
 
 **2. Peer ID suffix**: qBittorrent uses libtorrent, which generates 12 random chars from `[A-Za-z0-9_~()\!\.\*-]`.
 
@@ -374,11 +384,11 @@ Let's walk through creating a profile for a hypothetical new qBittorrent version
 
 **4. Query**: Same as other libtorrent-based clients (this rarely changes between versions).
 
-**5. Headers**: `User-Agent: qBittorrent/5.2.0`, then `Accept-Encoding: gzip`, then `Connection: close`.
+**5. Headers**: `User-Agent: qBittorrent/5.4.0`, then `Accept-Encoding: gzip`, then `Connection: close`.
 
 **6. URL encoding**: libtorrent excludes `[A-Za-z0-9_~()\!\.\*-]` from encoding, uses lowercase hex.
 
-The resulting file `qbittorrent-5.2.0.client`:
+The resulting file `qbittorrent-5.4.0.client`:
 
 ```json
 {
@@ -393,7 +403,7 @@ The resulting file `qbittorrent-5.2.0.client`:
   "peerIdGenerator": {
     "algorithm": {
       "type": "REGEX",
-      "pattern": "-qB5200-[A-Za-z0-9_~\\(\\)\\!\\.\\*-]{12}"
+      "pattern": "-qB5400-[A-Za-z0-9_~\\(\\)\\!\\.\\*-]{12}"
     },
     "refreshOn": "NEVER",
     "shouldUrlEncode": false
@@ -406,7 +416,7 @@ The resulting file `qbittorrent-5.2.0.client`:
   "numwant": 200,
   "numwantOnStop": 0,
   "requestHeaders": [
-    { "name": "User-Agent", "value": "qBittorrent/5.2.0" },
+    { "name": "User-Agent", "value": "qBittorrent/5.4.0" },
     { "name": "Accept-Encoding", "value": "gzip" },
     { "name": "Connection", "value": "close" }
   ]

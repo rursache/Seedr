@@ -4,7 +4,7 @@ import { createLogger } from '../shared/logger.js';
 import { CONFIG_PATH, ensureDataDirs } from './paths.js';
 import { configSchema } from './schema.js';
 import { withUsableMaxRatio } from './ratio-range.js';
-import { pickDefaultClient, syncBundledClients } from './client-profiles.js';
+import { pickDefaultClient, resolveConfiguredClient, syncBundledClients } from './client-profiles.js';
 
 const logger = createLogger('config');
 
@@ -61,20 +61,23 @@ export function loadConfig(): AppConfig {
   }
 
   const strict = configSchema.safeParse(raw);
-  if (strict.success) {
-    const { config, repaired } = withUsableMaxRatio(strict.data as AppConfig);
-    if (repaired) {
-      logger.warn({ repairedFields: ['maxRatioTarget'] }, 'Config had invalid entries, repaired with defaults');
-      saveConfig(config);
-    }
-    return config;
-  }
+  const parsed = strict.success
+    ? { config: strict.data as AppConfig, repairedFields: [] as string[] }
+    : repairConfig(raw);
 
-  const repairedResult = repairConfig(raw);
-  const { config, repaired } = withUsableMaxRatio(repairedResult.config);
-  const repairedFields = repaired ? [...repairedResult.repairedFields, 'maxRatioTarget'] : repairedResult.repairedFields;
-  logger.warn({ repairedFields }, 'Config had invalid entries, repaired with defaults');
-  saveConfig(config);
+  const ratio = withUsableMaxRatio(parsed.config);
+  const client = resolveConfiguredClient(ratio.config.client);
+  const config = { ...ratio.config, client };
+  const repairedFields = [
+    ...parsed.repairedFields,
+    ...(ratio.repaired ? ['maxRatioTarget'] : []),
+    ...(client !== ratio.config.client ? ['client'] : []),
+  ];
+
+  if (repairedFields.length > 0) {
+    logger.warn({ repairedFields }, 'Config had invalid entries, repaired with defaults');
+    saveConfig(config);
+  }
   return config;
 }
 

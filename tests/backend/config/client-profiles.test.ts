@@ -5,7 +5,9 @@ import { useTempConfigEnv } from '@tests/helpers/config-env.js';
 
 const env = useTempConfigEnv('client-profiles');
 
-const { listClientFiles, syncBundledClients } = await import('@src/config/client-profiles.js');
+const { listClientFiles, syncBundledClients, latestQbittorrent, pickDefaultClient, NoClientProfilesError } = await import(
+  '@src/config/client-profiles.js'
+);
 const { loadConfig } = await import('@src/config/config-store.js');
 
 describe('listClientFiles', () => {
@@ -24,6 +26,29 @@ describe('listClientFiles', () => {
 
     const clients = listClientFiles();
     expect(clients).toEqual([]);
+  });
+});
+
+describe('default client', () => {
+  it('picks the highest qBittorrent version, comparing numbers rather than text', () => {
+    expect(
+      latestQbittorrent(['qbittorrent-5.1.4.client', 'qbittorrent-5.10.0.client', 'qbittorrent-5.3.1.client', 'deluge-2.1.1.client'])
+    ).toBe('qbittorrent-5.10.0.client');
+    expect(latestQbittorrent(['qbittorrent-5.2.4.client', 'qbittorrent-5.2.10.client'])).toBe('qbittorrent-5.2.10.client');
+  });
+
+  it('ignores qBittorrent files that do not follow the version naming', () => {
+    expect(latestQbittorrent(['qbittorrent-custom.client', 'deluge-2.1.1.client'])).toBeNull();
+  });
+
+  it('prefers qBittorrent, then falls back to any other profile', () => {
+    expect(pickDefaultClient(['deluge-2.1.1.client', 'qbittorrent-5.1.4.client'])).toBe('qbittorrent-5.1.4.client');
+    expect(pickDefaultClient(['transmission-3.00.client', 'deluge-2.1.1.client'])).toBe('transmission-3.00.client');
+  });
+
+  it('refuses to start without any client profile', () => {
+    expect(() => pickDefaultClient([])).toThrow(NoClientProfilesError);
+    expect(() => pickDefaultClient([])).toThrow(/No client profiles found/);
   });
 });
 

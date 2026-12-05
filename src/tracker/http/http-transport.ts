@@ -26,7 +26,7 @@ export function rawGet(
         port: parsed.port || (isHttps ? 443 : 80),
         path: parsed.pathname + parsed.search,
         method: 'GET',
-        headers,
+        headers: withHostFirst(parsed, headers),
         timeout,
       },
       (res) => {
@@ -67,4 +67,12 @@ export function rawGet(
     req.on('error', reject);
     req.end();
   });
+}
+
+export function withHostFirst(url: URL, headers: Record<string, string>): Record<string, string> {
+  const ordered: Record<string, string> = { Host: url.host };
+  for (const [name, value] of Object.entries(headers)) {
+    if (name.toLowerCase() !== 'host') ordered[name] = value;
+  }
+  return ordered;
 }

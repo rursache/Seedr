@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { beforeEach, describe, it, expect } from 'vitest';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fullConfig, useTempConfigEnv } from '@tests/helpers/config-env.js';
@@ -6,6 +6,12 @@ import { fullConfig, useTempConfigEnv } from '@tests/helpers/config-env.js';
 const env = useTempConfigEnv('config-store');
 
 const { loadConfig, saveConfig } = await import('@src/config/config-store.js');
+
+const CUSTOM_CLIENTS = ['custom.client', 'my-client.client', 'keep-me.client', 'test-client.client'];
+
+beforeEach(() => {
+  for (const name of CUSTOM_CLIENTS) writeFileSync(join(env.clientsDir, name), '{}');
+});
 
 describe('loadConfig', () => {
   it('should create default config when none exists', () => {
@@ -70,6 +76,20 @@ describe('loadConfig', () => {
     expect(config.uploadRatioTarget).toBe(3);
     expect(config.maxRatioTarget).toBe(-1);
     expect(env.readConfig().maxRatioTarget).toBe(-1);
+  });
+
+  it('should pick the newest bundled qBittorrent profile for a new install', () => {
+    expect(loadConfig().client).toBe('qbittorrent-5.3.1.client');
+  });
+
+  it('should switch to the newest qBittorrent profile when the configured one was deleted', () => {
+    env.writeConfig(fullConfig({ client: 'qbittorrent-5.2.0.client' }));
+
+    const config = loadConfig();
+
+    expect(config.client).toBe('qbittorrent-5.3.1.client');
+    expect(env.readConfig().client).toBe('qbittorrent-5.3.1.client');
+    expect(config.port).toBe(12345);
   });
 
   it('should apply defaults for missing fields while keeping valid ones', () => {

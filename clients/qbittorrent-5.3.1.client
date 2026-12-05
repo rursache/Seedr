@@ -10,7 +10,7 @@
   "peerIdGenerator": {
     "algorithm": {
       "type": "REGEX",
-      "pattern": "-qB5200-[A-Za-z0-9_~\\(\\)\\!\\.\\*-]{12}"
+      "pattern": "-qB5310-[A-Za-z0-9_~\\(\\)\\!\\.\\*-]{12}"
     },
     "refreshOn": "NEVER",
     "shouldUrlEncode": false
@@ -25,7 +25,7 @@
   "requestHeaders": [
     {
       "name": "User-Agent",
-      "value": "qBittorrent/5.2.0"
+      "value": "qBittorrent/5.3.1"
     },
     {
       "name": "Accept-Encoding",
@@ -35,5 +35,6 @@
       "name": "Connection",
       "value": "close"
     }
-  ]
+  ],
+  "announceLocalAddresses": true
 }

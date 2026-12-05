@@ -210,10 +210,56 @@ describe('query building', () => {
   });
 });
 
+describe('local address parameters', () => {
+  const params = {
+    infoHash: Buffer.from('01234567890123456789'),
+    peerId: Buffer.from('-qB5310-abcdefghijkl'),
+    port: 51234,
+    uploaded: 0,
+    downloaded: 0,
+    left: 0,
+    event: 'stopped' as const,
+    numwant: 0,
+    key: 'A1B2C3D4',
+    localAddresses: { ipv4: ['203.0.113.7'], ipv6: ['2001:db8::10', '2001:db8::abcd'] },
+  };
+
+  it('appends ipv4 then ipv6 after redundant, escaped the way libtorrent does', () => {
+    const profile = loadClientProfile(join(CLIENTS_DIR, 'qbittorrent-5.3.1.client'));
+
+    const query = buildAnnounceQuery(profile, params, 'stopped');
+
+    expect(query.endsWith('&redundant=0&ipv4=203.0.113.7&ipv6=2001%3adb8%3a%3a10&ipv6=2001%3adb8%3a%3aabcd')).toBe(true);
+  });
+
+  it('adds nothing for clients that do not send them', () => {
+    const profile = loadClientProfile(join(CLIENTS_DIR, 'utorrent-3.5.4_44498.client'));
+
+    expect(buildAnnounceQuery(profile, params, 'stopped')).not.toMatch(/ipv4=|ipv6=/);
+  });
+
+  it('adds nothing when there are no addresses to announce', () => {
+    const profile = loadClientProfile(join(CLIENTS_DIR, 'qbittorrent-5.3.1.client'));
+
+    const query = buildAnnounceQuery(profile, { ...params, localAddresses: { ipv4: [], ipv6: [] } }, 'stopped');
+
+    expect(query.endsWith('&redundant=0')).toBe(true);
+  });
+
+  it.each(['qbittorrent-5.1.4.client', 'qbittorrent-5.2.4.client', 'qbittorrent-5.3.1.client', 'deluge-2.1.1.client'])(
+    'turns them on for the libtorrent based profile %s',
+    (file) => {
+      expect(loadClientProfile(join(CLIENTS_DIR, file)).announceLocalAddresses).toBe(true);
+    }
+  );
+});
+
 describe('client profile loading', () => {
   it('loads all client profiles without error', () => {
     const clientFiles = [
       'qbittorrent-5.1.4.client',
+      'qbittorrent-5.2.4.client',
+      'qbittorrent-5.3.1.client',
       'bittorrent-7.10.3_44429.client',
       'deluge-2.1.1.client',
       'transmission-3.00.client',

@@ -35,5 +35,6 @@
       "name": "Connection",
       "value": "close"
     }
-  ]
+  ],
+  "announceLocalAddresses": true
 }

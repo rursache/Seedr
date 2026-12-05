@@ -65,7 +65,7 @@ export function getDemoStatus(): SeedrStatus {
     externalIp: '203.0.113.42',
     externalIpv6: '2001:db8:85a3::8a2e:370:7334',
     port: 51413,
-    client: 'qbittorrent-5.1.0',
+    client: 'qbittorrent-5.3.1',
     globalUploadRate: 500,
     actualUploadRate: torrents.reduce((sum, t) => sum + t.uploadRate, 0),
     torrents,

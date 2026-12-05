@@ -71,6 +71,7 @@ export interface ClientProfile {
   numwant: number;
   numwantOnStop: number;
   requestHeaders: RequestHeader[];
+  announceLocalAddresses?: boolean;
 }
 
 export interface EmulatorState {

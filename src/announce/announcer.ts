@@ -9,6 +9,7 @@ import type {
 import type { QueryParams } from '../emulation/query-builder.js';
 import { numwantFor, refreshIdentity } from '../emulation/identity.js';
 import { announce } from '../tracker/tracker-client.js';
+import { announcedLocalAddresses } from '../network/local-addresses.js';
 import { createLogger } from '../shared/logger.js';
 import { advanceOnFailure } from './tracker-failover.js';
 
@@ -90,6 +91,7 @@ export async function performAnnounce(options: AnnounceOptions): Promise<Announc
     key: emulatorState.key,
     ip,
     ipv6,
+    localAddresses: profile.announceLocalAddresses && meta.isPrivate ? announcedLocalAddresses() : undefined,
   };
 
   let response: AnnounceResponse;

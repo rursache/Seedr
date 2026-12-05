@@ -29,6 +29,10 @@ vi.mock('@src/emulation/generators.js', async (importOriginal) => {
   };
 });
 
+vi.mock('@src/network/local-addresses.js', () => ({
+  announcedLocalAddresses: vi.fn(() => ({ ipv4: [], ipv6: ['2001:db8::10'] })),
+}));
+
 import { performAnnounce } from '@src/announce/announcer.js';
 import { announce as mockAnnounce } from '@src/tracker/tracker-client.js';
 import {
@@ -193,5 +197,26 @@ describe('Announcer', () => {
 
     expect(result.trackerIndex).toBe(1);
     expect(result.consecutiveFailures).toBe(0);
+  });
+
+  it.each([
+    ['a private torrent with a profile that sends them', true, true, ['2001:db8::10']],
+    ['a public torrent', false, true, undefined],
+    ['a profile that does not send them', true, false, undefined],
+  ])('passes local addresses only for %s', async (_label, isPrivate, flag, expected) => {
+    mockedAnnounce.mockResolvedValue(successResponse());
+
+    await performAnnounce({
+      meta: baseMeta({ isPrivate }),
+      seedState: makeSeedState(),
+      emulatorState: makeEmulatorState(),
+      profile: makeProfile({ announceLocalAddresses: flag }),
+      event: '',
+      port: 12345,
+      uploadDelta: 0,
+    });
+
+    const params = mockedAnnounce.mock.calls[0]![2];
+    expect(params.localAddresses?.ipv6).toEqual(expected);
   });
 });

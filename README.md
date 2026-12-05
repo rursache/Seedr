@@ -93,13 +93,15 @@ Seedr looks up your public IPv6 address, sends it to trackers when the client pr
 
 The IPv6 address is resolved when seeding starts and every 90 minutes after that
 
+For private torrents the qBittorrent and Deluge profiles also add `ipv4=` and `ipv6=` to announces, like libtorrent does. These carry the machine's own global interface addresses, not the looked up public one, so private ranges, CGNAT, link-local and unique local IPv6 addresses are left out, and on Linux so are IPv6 addresses that are no longer preferred (old temporary addresses). On Docker's bridge network the container has none of these, so nothing is added, exactly like a containerised qBittorrent
+
 ## Configuration
 
 All configuration is managed through the web UI Settings panel. Settings are persisted to `data/config.json`.
 
 | Setting | Default | Description |
 |---------|---------|-------------|
-| Client Profile | first available qBittorrent profile | Which BT client to emulate |
+| Client Profile | newest qBittorrent profile | Which BT client to emulate |
 | Port | 49152 | Listening port announced to trackers |
 | Min Upload Rate | 100 KB/s | Minimum simulated upload speed |
 | Max Upload Rate | 500 KB/s | Maximum simulated upload speed |
@@ -185,6 +187,8 @@ Seedr ships with several `.client` profile files that define how it emulates a s
 Profiles are stored in the `data/clients/` directory and can be selected from the Settings panel. You can also add custom profiles by placing `.client` files in that directory.
 
 On every start, the profiles bundled with the release are copied into `data/clients/`, so profiles added or corrected in an update reach existing installs. A bundled profile overwrites the copy on disk if it differs. Profiles the release does not ship are never touched, so custom ones are safe, but give a custom profile its own filename rather than editing a bundled one, or your changes will be replaced on the next start.
+
+One qBittorrent profile ships per minor version, using its latest patch release: 5.1.4, 5.2.4 and 5.3.1. New installs use the newest one. If the selected profile file is deleted, Seedr switches to the newest qBittorrent profile, or any other profile if none is left, and if there are no profiles at all it logs an error and exits
 
 ## Themes
 

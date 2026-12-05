@@ -1,4 +1,5 @@
 import type { ClientProfile, AnnounceEvent, RequestHeader } from '../types/index.js';
+import type { LocalAddresses } from '../network/local-addresses.js';
 import { urlEncode, urlEncodeString } from './url-encoder.js';
 import { numwantFor } from './identity.js';
 
@@ -14,6 +15,7 @@ export interface QueryParams {
   key: string;
   ip?: string;
   ipv6?: string;
+  localAddresses?: LocalAddresses;
 }
 
 export function buildAnnounceQuery(
@@ -61,7 +63,16 @@ export function buildAnnounceQuery(
 
   query = query.replace(/&&+/g, '&').replace(/&$/, '').replace(/\?&/, '?');
 
-  return query;
+  return query + localAddressParams(profile, params.localAddresses);
+}
+
+function localAddressParams(profile: ClientProfile, addresses: LocalAddresses | undefined): string {
+  if (!profile.announceLocalAddresses || !addresses) return '';
+  const encode = (address: string) => urlEncodeString(address, profile.urlEncoder);
+  return [
+    ...addresses.ipv4.map((address) => `&ipv4=${encode(address)}`),
+    ...addresses.ipv6.map((address) => `&ipv6=${encode(address)}`),
+  ].join('');
 }
 
 export function getRequestHeaders(profile: ClientProfile): RequestHeader[] {
