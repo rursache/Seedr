@@ -5,7 +5,8 @@ export function createMockSeedManager(overrides: Record<string, unknown> = {}) {
   return Object.assign(new EventEmitter(), {
     getTorrentList: vi.fn(() => [
       {
-        infoHash: 'a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2',
+        id: 'a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2',
+        infoHash: 'b1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2',
         name: 'test-torrent',
         size: 1024,
         uploaded: 512,
@@ -13,7 +14,7 @@ export function createMockSeedManager(overrides: Record<string, unknown> = {}) {
         seeding: true,
       },
     ]),
-    addTorrent: vi.fn(() => true),
+    addTorrent: vi.fn(() => 'added'),
     removeTorrent: vi.fn(),
     forceAnnounce: vi.fn(() => true),
     isRunning: vi.fn(() => true),

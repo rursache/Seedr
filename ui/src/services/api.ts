@@ -37,13 +37,20 @@ export async function postTorrent(file: File): Promise<UploadResult> {
   const formData = new FormData();
   formData.append('file', file);
   const res = await fetch('/api/torrents', { method: 'POST', body: formData });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  if (!res.ok) throw new Error(await rejectionReason(res));
   return res.json();
 }
 
-export const postAnnounce = (infoHash: string) =>
-  send(`/api/torrents/${infoHash}/announce`, 'POST');
-export const deleteTorrent = (infoHash: string) => send(`/api/torrents/${infoHash}`, 'DELETE');
+async function rejectionReason(res: Response): Promise<string> {
+  try {
+    const body = (await res.json()) as UploadResult;
+    if (body.error) return body.error;
+  } catch {}
+  return `HTTP ${res.status}`;
+}
+
+export const postAnnounce = (id: string) => send(`/api/torrents/${id}/announce`, 'POST');
+export const deleteTorrent = (id: string) => send(`/api/torrents/${id}`, 'DELETE');
 export const getEvents = () => getJson<SeedrEvent[]>('/api/events');
 export const deleteEvents = () => send('/api/events', 'DELETE');
 export const deleteEvent = (id: number) => send(`/api/events/${id}`, 'DELETE');

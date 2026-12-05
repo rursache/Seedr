@@ -1,6 +1,7 @@
 import type { TorrentMeta, TorrentRuntimeState } from './torrent.js';
 
 export interface TorrentListItem {
+  id: string;
   infoHash: string;
   name: string;
   fileName: string;

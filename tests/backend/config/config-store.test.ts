@@ -18,6 +18,7 @@ describe('loadConfig', () => {
     expect(config.seedRotationInterval).toBe(15);
     expect(config.keepTorrentWithZeroLeechers).toBe(true);
     expect(config.skipIfNoPeers).toBe(true);
+    expect(config.allowDuplicateTorrents).toBe(false);
     expect(config.minLeechers).toBe(1);
     expect(config.minSeeders).toBe(1);
     expect(config.uploadRatioTarget).toBe(-1);

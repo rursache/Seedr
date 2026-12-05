@@ -4,6 +4,7 @@ import type { PortCheckStatus } from '@src/types/index.js';
 import { makeManagedTorrent } from '@tests/helpers/fixtures.js';
 import { createTestManager } from '@tests/helpers/seed-manager.js';
 
+const ENTRY_ID = 'f'.repeat(40);
 const PORT_CHECK: PortCheckStatus = { checking: false, result: null, error: null };
 
 function setup(running: boolean) {
@@ -11,14 +12,15 @@ function setup(running: boolean) {
   ctx.running = running;
   ctx.connection.externalIp = '203.0.113.7';
   const torrent = makeManagedTorrent('a', {
+    id: ENTRY_ID,
     peerId: Buffer.from('-qB5140-aabbccddeeff'),
     seedState: { ...makeManagedTorrent('a').seedState, uploaded: 10_000 },
   });
   torrent.meta.filePath = '/data/torrents/Some Release.torrent';
   const hash = torrent.seedState.infoHash;
-  ctx.torrents.set(hash, torrent);
-  ctx.bandwidth.getAccumulated = vi.fn((h: string) => (h === hash ? 2_500 : 0));
-  ctx.bandwidth.getActualTorrentRate = vi.fn((h: string) => (h === hash ? 64 : 0));
+  ctx.torrents.set(ENTRY_ID, torrent);
+  ctx.bandwidth.getAccumulated = vi.fn((id: string) => (id === ENTRY_ID ? 2_500 : 0));
+  ctx.bandwidth.getActualTorrentRate = vi.fn((id: string) => (id === ENTRY_ID ? 64 : 0));
   ctx.bandwidth.getGlobalRate = vi.fn(() => 300);
   ctx.bandwidth.getActualRate = vi.fn(() => 64);
   return { ctx, torrent, hash };
@@ -35,6 +37,7 @@ describe('buildStatus', () => {
     const status = buildStatus(ctx, { startTime: Date.now(), portCheck: PORT_CHECK });
     const view = status.torrents[0]!;
 
+    expect(view.id).toBe(ENTRY_ID);
     expect(view.meta.infoHash).toBe(hash);
     expect(view.peerId).toBe(Buffer.from('-qB5140-aabbccddeeff').toString('hex'));
     expect(view.seedState.uploaded).toBe(12_500);
@@ -74,6 +77,7 @@ describe('buildTorrentList', () => {
     const [item] = buildTorrentList(ctx);
 
     expect(item).toMatchObject({
+      id: ENTRY_ID,
       infoHash: hash,
       name: 'torrent-a',
       fileName: 'Some Release.torrent',

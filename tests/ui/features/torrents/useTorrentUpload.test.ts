@@ -30,6 +30,19 @@ describe('useTorrentUpload', () => {
     expect(uploading.value).toBe(false);
   });
 
+  it('shows the server reason when a single upload is refused', async () => {
+    fetchMock().mockResolvedValueOnce(
+      jsonResponse({ error: 'Torrent already loaded, enable duplicate torrents in Settings to add it again' }, false, 409) as any
+    );
+
+    const { upload } = useTorrentUpload();
+
+    expect(await upload([file('dupe.torrent')])).toEqual({
+      text: 'Torrent already loaded, enable duplicate torrents in Settings to add it again',
+      error: true,
+    });
+  });
+
   it('counts a network error as a failure and keeps going', async () => {
     fetchMock()
       .mockRejectedValueOnce(new Error('network down'))

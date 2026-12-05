@@ -15,8 +15,8 @@ export function getQueuedTorrents(ctx: SeedContext): TorrentEntry[] {
   return [...ctx.torrents.entries()].filter(([_, t]) => !t.active && !t.completed);
 }
 
-export function activateTorrent(ctx: SeedContext, hash: string): void {
-  const torrent = ctx.torrents.get(hash);
+export function activateTorrent(ctx: SeedContext, id: string): void {
+  const torrent = ctx.torrents.get(id);
   if (!torrent || torrent.active) return;
 
   torrent.active = true;
@@ -24,27 +24,27 @@ export function activateTorrent(ctx: SeedContext, hash: string): void {
   torrent.lastEvent = '' as AnnounceEvent;
   torrent.consecutiveFailures = 0;
   torrent.lastFailureTransient = false;
-  ctx.activatedAt.set(hash, Date.now());
+  ctx.activatedAt.set(id, Date.now());
 
   if (ctx.running) {
-    ctx.bandwidth.updateTorrent(hash, { active: true, eligible: false });
-    ctx.scheduler.schedule(hash, 0);
+    ctx.bandwidth.updateTorrent(id, { active: true, eligible: false });
+    ctx.scheduler.schedule(id, 0);
   }
 }
 
-export function deactivateTorrent(ctx: SeedContext, hash: string): void {
-  const torrent = ctx.torrents.get(hash);
+export function deactivateTorrent(ctx: SeedContext, id: string): void {
+  const torrent = ctx.torrents.get(id);
   if (!torrent || !torrent.active) return;
 
   torrent.active = false;
-  ctx.activatedAt.delete(hash);
+  ctx.activatedAt.delete(id);
 
   if (ctx.running) {
-    ctx.bandwidth.updateTorrent(hash, { active: false, eligible: false });
-    ctx.scheduler.remove(hash);
+    ctx.bandwidth.updateTorrent(id, { active: false, eligible: false });
+    ctx.scheduler.remove(id);
 
     if (torrent.lastEvent !== 'stopped' && torrent.seeding) {
-      ctx.announceForTorrent(hash, 'stopped').catch(() => {});
+      ctx.announceForTorrent(id, 'stopped').catch(() => {});
     }
   }
 }
@@ -55,19 +55,19 @@ export function rebalanceActiveTorrents(ctx: SeedContext): void {
   const limit = ctx.config.simultaneousSeed;
 
   if (limit === -1) {
-    for (const [hash] of inactive) {
-      activateTorrent(ctx, hash);
+    for (const [id] of inactive) {
+      activateTorrent(ctx, id);
     }
   } else if (limit > 0 && active.length > limit) {
     const excess = active.slice(limit);
-    for (const [hash] of excess) {
-      deactivateTorrent(ctx, hash);
+    for (const [id] of excess) {
+      deactivateTorrent(ctx, id);
     }
   } else if (limit > 0 && active.length < limit && inactive.length > 0) {
     const slotsAvailable = limit - active.length;
     const toActivate = inactive.slice(0, slotsAvailable);
-    for (const [hash] of toActivate) {
-      activateTorrent(ctx, hash);
+    for (const [id] of toActivate) {
+      activateTorrent(ctx, id);
     }
   }
 }
@@ -76,20 +76,20 @@ export function activateNextQueued(ctx: SeedContext): void {
   const inactive = getQueuedTorrents(ctx);
   if (inactive.length === 0) return;
 
-  const [hash, torrent] = inactive[0]!;
-  activateTorrent(ctx, hash);
+  const [id, torrent] = inactive[0]!;
+  activateTorrent(ctx, id);
   logger.info({ activated: torrent.meta.name }, 'Queued torrent activated');
 }
 
-export function freeCompletedSlot(ctx: SeedContext, infoHash: string): void {
+export function freeCompletedSlot(ctx: SeedContext, id: string): void {
   const inactive = getQueuedTorrents(ctx);
   if (inactive.length === 0) return;
 
-  const completed = ctx.torrents.get(infoHash);
-  deactivateTorrent(ctx, infoHash);
+  const completed = ctx.torrents.get(id);
+  deactivateTorrent(ctx, id);
 
-  const [nextHash, nextTorrent] = inactive[0]!;
-  activateTorrent(ctx, nextHash);
+  const [nextId, nextTorrent] = inactive[0]!;
+  activateTorrent(ctx, nextId);
 
   logger.info(
     { completed: completed?.meta.name, activated: nextTorrent.meta.name },
@@ -112,11 +112,11 @@ export function rotateTorrents(ctx: SeedContext): void {
   const candidate = inactive.find(([_, t]) => isRotationEligible(ctx.config, t));
   if (!candidate) return;
 
-  const [outgoingHash, outgoingTorrent] = active[0]!;
-  const [incomingHash, incomingTorrent] = candidate;
+  const [outgoingId, outgoingTorrent] = active[0]!;
+  const [incomingId, incomingTorrent] = candidate;
 
-  deactivateTorrent(ctx, outgoingHash);
-  activateTorrent(ctx, incomingHash);
+  deactivateTorrent(ctx, outgoingId);
+  activateTorrent(ctx, incomingId);
 
   logger.info(
     { deactivated: outgoingTorrent.meta.name, activated: incomingTorrent.meta.name },

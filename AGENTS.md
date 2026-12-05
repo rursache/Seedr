@@ -52,7 +52,7 @@ src/                     backend, compiled by tsc into dist/
   tracker/               tracker protocols: http/ (transport, response decoding), udp/ (BEP-15), shared peer parsing
   bandwidth/             simulated upload: speed model, weighted allocation, per-torrent byte ledger
   network/               listening port and BT handshake replies, external IP lookup, port reachability check
-  torrents/              .torrent parsing and the torrents directory watcher
+  torrents/              .torrent parsing, entry ids, upload filenames and the torrents directory watcher
   events/                SQLite event log and its record sanitizer
   web/                   Fastify server, Basic Auth, static UI, Socket.IO bridge, routes/
   demo/                  mock data for --demo
@@ -78,6 +78,7 @@ scripts/version.sh       writes src/version.json from git metadata or build args
 ## How the engine works
 
 - `SeedManager` owns lifecycle and state. Everything under `engine/` and `announce/` operates on it through the `SeedContext` interface rather than importing it, which keeps dependencies one way and lets tests drive those modules with plain fakes
+- Every loaded torrent is keyed by an entry id, `sha1(info hash + sorted tracker list)` from `torrents/torrent-identity.ts`, not by its info hash. Engine maps, the scheduler, the bandwidth ledger, `state.json`, the REST routes and the UI all use the id, while the announcer and the BT handshake use the real info hash. This lets `allowDuplicateTorrents` load one info hash several times with different trackers or passkeys; with it off, a second copy of an info hash is rejected. Seed state saved under a bare info hash by older versions moves to the id of the first copy that loads
 - `torrents/torrent-watcher.ts` and `engine/torrent-registry.ts` load every `.torrent` in the torrents directory. That directory is the source of truth and is rescanned on every start, so removing a torrent from the UI deletes the file, and the file is deleted before anything is unloaded so a failure leaves the torrent fully loaded instead of half removed
 - `engine/slot-manager.ts` decides which torrents hold an active slot when `simultaneousSeed` is limited, rotates them on a timer and frees the slot of a torrent that reached its ratio target. Completed torrents keep announcing but get no bandwidth
 - `announce/scheduler.ts` is a sorted queue polled every second. `announce/announce-runner.ts` serializes announces per torrent through a promise lock, applies the result, and reschedules with the tracker interval clamped to one minute to one day, or with exponential backoff on failure (3s base for transient errors such as 5xx and timeouts, 30s otherwise)

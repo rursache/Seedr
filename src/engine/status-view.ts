@@ -10,13 +10,12 @@ export interface StatusExtras {
 
 export function buildStatus(ctx: SeedContext, extras: StatusExtras): SeedrStatus {
   const torrents = [...ctx.torrents.values()].map((t) => {
-    const hexHash = infoHashToHex(t.meta.infoHash);
-    const unreported = ctx.bandwidth.getAccumulated(hexHash);
+    const unreported = ctx.bandwidth.getAccumulated(t.id);
     return {
       ...t,
-      meta: { ...t.meta, infoHash: hexHash },
+      meta: { ...t.meta, infoHash: infoHashToHex(t.meta.infoHash) },
       peerId: t.peerId.toString('hex'),
-      uploadRate: ctx.bandwidth.getActualTorrentRate(hexHash),
+      uploadRate: ctx.bandwidth.getActualTorrentRate(t.id),
       reportedUploaded: t.seedState.uploaded,
       seedState: {
         ...t.seedState,
@@ -40,10 +39,11 @@ export function buildStatus(ctx: SeedContext, extras: StatusExtras): SeedrStatus
 }
 
 export function buildTorrentList(ctx: SeedContext): TorrentListItem[] {
-  return [...ctx.torrents.entries()].map(([hash, t], i) => {
-    const unreported = ctx.running ? ctx.bandwidth.getAccumulated(hash) : 0;
+  return [...ctx.torrents.entries()].map(([id, t], i) => {
+    const unreported = ctx.running ? ctx.bandwidth.getAccumulated(id) : 0;
     return {
-      infoHash: hash,
+      id,
+      infoHash: t.seedState.infoHash,
       name: t.meta.name,
       fileName: basename(t.meta.filePath),
       size: t.meta.totalSize,
@@ -56,7 +56,7 @@ export function buildTorrentList(ctx: SeedContext): TorrentListItem[] {
       completed: t.completed,
       lastFailureTransient: t.lastFailureTransient,
       tracker: t.currentTracker,
-      uploadRate: ctx.running ? ctx.bandwidth.getActualTorrentRate(hash) : 0,
+      uploadRate: ctx.running ? ctx.bandwidth.getActualTorrentRate(id) : 0,
       consecutiveFailures: t.consecutiveFailures,
       addedIndex: i,
     };

@@ -21,7 +21,7 @@ function remove() {
   if (confirmingRemove.value) {
     clearTimeout(confirmTimer);
     confirmingRemove.value = false;
-    store.removeTorrent(props.torrent.infoHash);
+    store.removeTorrent(props.torrent.id);
     return;
   }
   confirmingRemove.value = true;
@@ -30,7 +30,7 @@ function remove() {
 }
 
 function announce() {
-  store.forceAnnounce(props.torrent.infoHash);
+  store.forceAnnounce(props.torrent.id);
 }
 </script>
 

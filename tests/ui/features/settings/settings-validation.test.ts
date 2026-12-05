@@ -116,6 +116,7 @@ describe('settingsWarnings', () => {
     minLeechers: 1,
     minSeeders: 1,
     uploadRatioTarget: -1,
+    allowDuplicateTorrents: false,
     showFileName: true,
     theme: 'midnight',
     colorStyle: 'auto' as const,

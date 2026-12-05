@@ -12,6 +12,7 @@ export interface AppConfig {
   minLeechers: number;
   minSeeders: number;
   uploadRatioTarget: number;
+  allowDuplicateTorrents: boolean;
   showFileName: boolean;
   theme: string;
   colorStyle: ColorStyle;

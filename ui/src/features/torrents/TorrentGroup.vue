@@ -28,7 +28,7 @@ defineEmits<{ toggle: [] }>();
       <div class="overflow-hidden min-h-0">
         <TorrentRow
           v-for="torrent in group.torrents"
-          :key="torrent.infoHash"
+          :key="torrent.id"
           :torrent="torrent"
           :show-file-name="showFileName"
         />

@@ -14,39 +14,39 @@ export function pollScheduler(ctx: SeedContext): void {
   const dueTasks = ctx.scheduler.getDueTasks();
 
   for (const task of dueTasks) {
-    const torrent = ctx.torrents.get(task.infoHash);
+    const torrent = ctx.torrents.get(task.id);
     if (!torrent || !torrent.active) continue;
 
     const event: AnnounceEvent =
       torrent.lastEvent === '' || torrent.lastEvent === 'stopped' ? 'started' : '';
 
-    ctx.announceForTorrent(task.infoHash, event).catch((err) => {
-      logger.error({ infoHash: task.infoHash, error: err }, 'Announce poll error');
+    ctx.announceForTorrent(task.id, event).catch((err) => {
+      logger.error({ id: task.id, error: err }, 'Announce poll error');
     });
   }
 }
 
 export function announceForTorrent(
   ctx: SeedContext,
-  infoHash: string,
+  id: string,
   event: AnnounceEvent
 ): Promise<void> {
-  const prev = ctx.announceLocks.get(infoHash) || Promise.resolve();
-  const next = prev.then(() => doAnnounce(ctx, infoHash, event)).catch(() => {});
-  ctx.announceLocks.set(infoHash, next);
+  const prev = ctx.announceLocks.get(id) || Promise.resolve();
+  const next = prev.then(() => doAnnounce(ctx, id, event)).catch(() => {});
+  ctx.announceLocks.set(id, next);
   return next;
 }
 
-async function doAnnounce(ctx: SeedContext, infoHash: string, event: AnnounceEvent): Promise<void> {
-  const torrent = ctx.torrents.get(infoHash);
-  const emState = ctx.emulatorStates.get(infoHash);
+async function doAnnounce(ctx: SeedContext, id: string, event: AnnounceEvent): Promise<void> {
+  const torrent = ctx.torrents.get(id);
+  const emState = ctx.emulatorStates.get(id);
   if (!torrent || !emState) return;
 
   let uploadDelta = 0;
   if (event !== 'started') {
     const eligible = checkTorrentEligible(ctx.config, torrent);
     if (eligible || event === 'stopped') {
-      uploadDelta = ctx.bandwidth.consumeAccumulated(infoHash);
+      uploadDelta = ctx.bandwidth.consumeAccumulated(id);
     }
   }
 
@@ -82,23 +82,24 @@ async function doAnnounce(ctx: SeedContext, infoHash: string, event: AnnounceEve
     if (checkRatioTarget(ctx.config, torrent) && !torrent.completed) {
       torrent.completed = true;
       logger.info({ name: torrent.meta.name }, 'Upload ratio target reached');
-      ctx.emit('torrent:completed', { infoHash, name: torrent.meta.name });
+      ctx.emit('torrent:completed', { id, infoHash: torrent.seedState.infoHash, name: torrent.meta.name });
 
       if (ctx.config.simultaneousSeed !== -1) {
-        freeCompletedSlot(ctx, infoHash);
+        freeCompletedSlot(ctx, id);
       }
     }
 
-    ctx.bandwidth.updateTorrent(infoHash, {
+    ctx.bandwidth.updateTorrent(id, {
       seeders: result.response.seeders,
       leechers: result.response.leechers,
       eligible: checkTorrentEligible(ctx.config, torrent),
     });
 
-    ctx.state.torrents[infoHash] = torrent.seedState;
+    ctx.state.torrents[id] = torrent.seedState;
 
     ctx.emit('announce:success', {
-      infoHash,
+      id,
+      infoHash: torrent.seedState.infoHash,
       name: torrent.meta.name,
       tracker: result.trackerUrl,
       seeders: result.response.seeders,
@@ -108,14 +109,15 @@ async function doAnnounce(ctx: SeedContext, infoHash: string, event: AnnounceEve
   } else {
     torrent.seeding = false;
     torrent.lastFailureTransient = isTransientAnnounceError(result.error);
-    ctx.bandwidth.updateTorrent(infoHash, { eligible: false });
+    ctx.bandwidth.updateTorrent(id, { eligible: false });
 
     if (uploadDelta > 0) {
-      ctx.bandwidth.restoreAccumulated(infoHash, uploadDelta);
+      ctx.bandwidth.restoreAccumulated(id, uploadDelta);
     }
 
     ctx.emit('announce:failure', {
-      infoHash,
+      id,
+      infoHash: torrent.seedState.infoHash,
       name: torrent.meta.name,
       tracker: result.trackerUrl,
       error: result.error,
@@ -124,10 +126,10 @@ async function doAnnounce(ctx: SeedContext, infoHash: string, event: AnnounceEve
 
   if (event !== 'stopped' && torrent.active) {
     if (result.success) {
-      ctx.scheduler.schedule(infoHash, clampAnnounceIntervalMs(torrent.interval));
+      ctx.scheduler.schedule(id, clampAnnounceIntervalMs(torrent.interval));
     } else {
       const retryDelay = getAnnounceRetryDelay(torrent.consecutiveFailures, result.error);
-      ctx.scheduler.schedule(infoHash, retryDelay);
+      ctx.scheduler.schedule(id, retryDelay);
     }
   }
 }

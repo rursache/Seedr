@@ -11,16 +11,18 @@ export function useTorrentUpload() {
     uploading.value = true;
     let uploaded = 0;
     let failed = 0;
+    let reason: string | undefined;
     for (const file of files) {
       try {
         await store.uploadTorrent(file);
         uploaded++;
-      } catch {
+      } catch (error) {
         failed++;
+        reason = error instanceof Error ? error.message : undefined;
       }
     }
     uploading.value = false;
-    return uploadSummary(uploaded, failed);
+    return uploadSummary(uploaded, failed, reason);
   }
 
   return { uploading, upload };

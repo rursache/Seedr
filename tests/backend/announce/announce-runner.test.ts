@@ -74,7 +74,7 @@ describe('announceForTorrent', () => {
     expect(ctx.bandwidth.updateTorrent).toHaveBeenCalledWith(hash, { seeders: 7, leechers: 3, eligible: true });
     expect(ctx.state.torrents[hash]).toBe(torrent.seedState);
     expect(events).toEqual([
-      ['announce:success', { infoHash: hash, name: 'torrent-a', tracker: TRACKER, seeders: 7, leechers: 3, uploaded: 0 }],
+      ['announce:success', { id: hash, infoHash: hash, name: 'torrent-a', tracker: TRACKER, seeders: 7, leechers: 3, uploaded: 0 }],
     ]);
     expect(ctx.scheduler.schedule).toHaveBeenCalledWith(hash, 900_000);
   });
@@ -119,7 +119,7 @@ describe('announceForTorrent', () => {
     expect(ctx.bandwidth.restoreAccumulated).toHaveBeenCalledWith(hash, 700);
     expect(ctx.bandwidth.updateTorrent).toHaveBeenCalledWith(hash, { eligible: false });
     expect(ctx.scheduler.schedule).toHaveBeenCalledWith(hash, getAnnounceRetryDelay(2, error));
-    expect(events).toEqual([['announce:failure', { infoHash: hash, name: 'torrent-a', tracker: TRACKER, error }]]);
+    expect(events).toEqual([['announce:failure', { id: hash, infoHash: hash, name: 'torrent-a', tracker: TRACKER, error }]]);
   });
 
   it('uses the slow backoff and clears the transient flag for a tracker rejection', async () => {
@@ -226,7 +226,7 @@ describe('announceForTorrent', () => {
     expect(queued.torrent.active).toBe(true);
     expect(ctx.scheduler.schedule).toHaveBeenCalledWith(queued.hash, 0);
     expect(events.filter(([name]) => name === 'torrent:completed')).toEqual([
-      ['torrent:completed', { infoHash: hash, name: 'torrent-a' }],
+      ['torrent:completed', { id: hash, infoHash: hash, name: 'torrent-a' }],
     ]);
     expect(mockedAnnounce.mock.calls.map(([options]) => options.event)).toEqual(['', 'stopped']);
     expect(ctx.bandwidth.updateTorrent).toHaveBeenCalledWith(hash, expect.objectContaining({ eligible: false }));
@@ -288,8 +288,8 @@ describe('pollScheduler', () => {
     const regular = add('c', { lastEvent: 'started' });
     const inactive = add('d', { active: false });
     ctx.scheduler.getDueTasks = vi.fn(() =>
-      [fresh, stopped, regular, inactive].map(({ hash }) => ({ infoHash: hash, nextRun: 0 })).concat({
-        infoHash: 'e'.repeat(40),
+      [fresh, stopped, regular, inactive].map(({ hash }) => ({ id: hash, nextRun: 0 })).concat({
+        id: 'e'.repeat(40),
         nextRun: 0,
       })
     );

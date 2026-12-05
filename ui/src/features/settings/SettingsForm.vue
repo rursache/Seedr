@@ -29,6 +29,10 @@ const store = useSeedrStore();
       <div class="border-t border-line-subtle pt-5 space-y-3">
         <ToggleSwitch v-model="form.keepTorrentWithZeroLeechers" label="Keep torrents with zero leechers" />
         <ToggleSwitch v-model="form.skipIfNoPeers" label="Skip upload if no peers" />
+        <ToggleSwitch v-model="form.allowDuplicateTorrents" label="Allow duplicate torrents with different trackers" />
+        <p v-if="form.allowDuplicateTorrents" class="text-xs text-warning-accent">
+          Announcing one torrent with several passkeys from the same IP can look like multiple accounts to a private tracker
+        </p>
       </div>
     </div>
   </div>

@@ -15,7 +15,7 @@ describe('BandwidthDispatcher', () => {
   it('should initialize with a speed in the configured range', () => {
     expect(dispatcher.getGlobalRate()).toBe(0);
 
-    dispatcher.registerTorrent({ infoHash: 'aaa', seeders: 1, leechers: 5, active: true, eligible: true });
+    dispatcher.registerTorrent({ id: 'aaa', seeders: 1, leechers: 5, active: true, eligible: true });
     const rate = dispatcher.getGlobalRate();
     expect(rate).toBeGreaterThanOrEqual(100);
     expect(rate).toBeLessThanOrEqual(500);
@@ -23,14 +23,14 @@ describe('BandwidthDispatcher', () => {
 
   it('should compute correct weights based on peer ratio', () => {
     dispatcher.registerTorrent({
-      infoHash: 'aaa',
+      id: 'aaa',
       seeders: 5,
       leechers: 10,
       active: true,
       eligible: true,
     });
     dispatcher.registerTorrent({
-      infoHash: 'bbb',
+      id: 'bbb',
       seeders: 50,
       leechers: 2,
       active: true,
@@ -40,21 +40,21 @@ describe('BandwidthDispatcher', () => {
     const allocations = dispatcher.getAllocations();
     expect(allocations).toHaveLength(2);
 
-    const allocA = allocations.find((a) => a.infoHash === 'aaa')!;
-    const allocB = allocations.find((a) => a.infoHash === 'bbb')!;
+    const allocA = allocations.find((a) => a.id === 'aaa')!;
+    const allocB = allocations.find((a) => a.id === 'bbb')!;
     expect(allocA.bytesPerSecond).toBeGreaterThan(allocB.bytesPerSecond);
   });
 
   it('should not allocate to ineligible torrents', () => {
     dispatcher.registerTorrent({
-      infoHash: 'aaa',
+      id: 'aaa',
       seeders: 5,
       leechers: 10,
       active: true,
       eligible: true,
     });
     dispatcher.registerTorrent({
-      infoHash: 'bbb',
+      id: 'bbb',
       seeders: 5,
       leechers: 0,
       active: true,
@@ -62,13 +62,13 @@ describe('BandwidthDispatcher', () => {
     });
 
     const allocations = dispatcher.getAllocations();
-    const allocB = allocations.find((a) => a.infoHash === 'bbb');
+    const allocB = allocations.find((a) => a.id === 'bbb');
     expect(allocB).toBeUndefined();
   });
 
   it('should not allocate to inactive torrents', () => {
     dispatcher.registerTorrent({
-      infoHash: 'aaa',
+      id: 'aaa',
       seeders: 5,
       leechers: 10,
       active: false,
@@ -81,7 +81,7 @@ describe('BandwidthDispatcher', () => {
 
   it('should accumulate and consume bytes', () => {
     dispatcher.registerTorrent({
-      infoHash: 'aaa',
+      id: 'aaa',
       seeders: 5,
       leechers: 10,
       active: true,
@@ -104,7 +104,7 @@ describe('BandwidthDispatcher', () => {
   });
 
   it('should handle rate updates', () => {
-    dispatcher.registerTorrent({ infoHash: 'aaa', seeders: 1, leechers: 5, active: true, eligible: true });
+    dispatcher.registerTorrent({ id: 'aaa', seeders: 1, leechers: 5, active: true, eligible: true });
     dispatcher.updateRates(10, 20);
     const rate = dispatcher.getGlobalRate();
     expect(rate).toBeGreaterThanOrEqual(10);
@@ -113,7 +113,7 @@ describe('BandwidthDispatcher', () => {
 
   it('should remove torrents', () => {
     dispatcher.registerTorrent({
-      infoHash: 'aaa',
+      id: 'aaa',
       seeders: 5,
       leechers: 10,
       active: true,
@@ -129,7 +129,7 @@ describe('BandwidthDispatcher', () => {
     expect(dispatcher.getGlobalRate()).toBe(0);
 
     dispatcher.registerTorrent({
-      infoHash: 'aaa',
+      id: 'aaa',
       seeders: 5,
       leechers: 10,
       active: true,
@@ -140,7 +140,7 @@ describe('BandwidthDispatcher', () => {
 
   it('should return non-zero global rate when eligible torrent exists', () => {
     dispatcher.registerTorrent({
-      infoHash: 'aaa',
+      id: 'aaa',
       seeders: 0,
       leechers: 5,
       active: true,
@@ -151,14 +151,14 @@ describe('BandwidthDispatcher', () => {
 
   it('should give zero weight to torrents with zero leechers', () => {
     dispatcher.registerTorrent({
-      infoHash: 'aaa',
+      id: 'aaa',
       seeders: 5,
       leechers: 10,
       active: true,
       eligible: true,
     });
     dispatcher.registerTorrent({
-      infoHash: 'bbb',
+      id: 'bbb',
       seeders: 10,
       leechers: 0,
       active: true,
@@ -166,20 +166,20 @@ describe('BandwidthDispatcher', () => {
     });
 
     const allocations = dispatcher.getAllocations();
-    const allocA = allocations.find((a) => a.infoHash === 'aaa')!;
+    const allocA = allocations.find((a) => a.id === 'aaa')!;
     expect(allocA.bytesPerSecond).toBeGreaterThan(0);
   });
 
   it('should handle equal distribution when all weights are 0', () => {
     dispatcher.registerTorrent({
-      infoHash: 'aaa',
+      id: 'aaa',
       seeders: 10,
       leechers: 0,
       active: true,
       eligible: true,
     });
     dispatcher.registerTorrent({
-      infoHash: 'bbb',
+      id: 'bbb',
       seeders: 20,
       leechers: 0,
       active: true,
@@ -207,7 +207,7 @@ describe('BandwidthDispatcher', () => {
 
   it('should track actual throughput after ticks', () => {
     dispatcher.registerTorrent({
-      infoHash: 'aaa',
+      id: 'aaa',
       seeders: 5,
       leechers: 10,
       active: true,
@@ -227,7 +227,7 @@ describe('BandwidthDispatcher', () => {
 
   describe('driftGlobalSpeed', () => {
     it('should keep rate within min/max bounds after many drifts', () => {
-      dispatcher.registerTorrent({ infoHash: 'aaa', seeders: 1, leechers: 5, active: true, eligible: true });
+      dispatcher.registerTorrent({ id: 'aaa', seeders: 1, leechers: 5, active: true, eligible: true });
 
       for (let i = 0; i < 100; i++) {
         dispatcher.updateRates(100, 500);
@@ -239,7 +239,7 @@ describe('BandwidthDispatcher', () => {
 
     it('should return minRate when min equals max', () => {
       const fixedDispatcher = new BandwidthDispatcher(300, 300);
-      fixedDispatcher.registerTorrent({ infoHash: 'aaa', seeders: 1, leechers: 5, active: true, eligible: true });
+      fixedDispatcher.registerTorrent({ id: 'aaa', seeders: 1, leechers: 5, active: true, eligible: true });
       expect(fixedDispatcher.getGlobalRate()).toBe(300);
       fixedDispatcher.updateRates(300, 300);
       expect(fixedDispatcher.getGlobalRate()).toBe(300);
@@ -253,13 +253,13 @@ describe('BandwidthDispatcher', () => {
     });
 
     it('should return 0 before any ticks', () => {
-      dispatcher.registerTorrent({ infoHash: 'aaa', seeders: 1, leechers: 5, active: true, eligible: true });
+      dispatcher.registerTorrent({ id: 'aaa', seeders: 1, leechers: 5, active: true, eligible: true });
       expect(dispatcher.getActualTorrentRate('aaa')).toBe(0);
     });
 
     it('should return per-torrent throughput after ticks', () => {
-      dispatcher.registerTorrent({ infoHash: 'aaa', seeders: 1, leechers: 5, active: true, eligible: true });
-      dispatcher.registerTorrent({ infoHash: 'bbb', seeders: 1, leechers: 10, active: true, eligible: true });
+      dispatcher.registerTorrent({ id: 'aaa', seeders: 1, leechers: 5, active: true, eligible: true });
+      dispatcher.registerTorrent({ id: 'bbb', seeders: 1, leechers: 10, active: true, eligible: true });
       dispatcher.start();
 
       return new Promise<void>((resolve) => {

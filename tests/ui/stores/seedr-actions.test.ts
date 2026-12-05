@@ -71,12 +71,12 @@ describe('Seedr store REST actions', () => {
   it('removes a torrent optimistically and refetches when delete fails', async () => {
     fetchMock()
       .mockResolvedValueOnce(jsonResponse({}, false, 500) as any)
-      .mockResolvedValueOnce(jsonResponse([listedTorrent({ infoHash: 'kept', name: 'Kept', leechers: 1 })]) as any);
+      .mockResolvedValueOnce(jsonResponse([listedTorrent({ id: 'kept', name: 'Kept', leechers: 1 })]) as any);
 
     const store = useSeedrStore();
     store.torrents = [
-      { infoHash: 'gone', name: 'Gone' },
-      { infoHash: 'kept', name: 'Kept' },
+      { id: 'gone', name: 'Gone' },
+      { id: 'kept', name: 'Kept' },
     ] as any;
 
     await store.removeTorrent('gone');
@@ -84,7 +84,21 @@ describe('Seedr store REST actions', () => {
     expect(fetchMock()).toHaveBeenNthCalledWith(1, '/api/torrents/gone', { method: 'DELETE' });
     expect(fetchMock()).toHaveBeenNthCalledWith(2, '/api/torrents');
     expect(store.torrents).toHaveLength(1);
-    expect(store.torrents[0]?.infoHash).toBe('kept');
+    expect(store.torrents[0]?.id).toBe('kept');
+  });
+
+  it('only removes the chosen copy of a torrent loaded with several trackers', async () => {
+    fetchMock().mockResolvedValueOnce(jsonResponse({}) as any);
+
+    const store = useSeedrStore();
+    store.torrents = [
+      { id: 'copy-1', infoHash: 'same', name: 'Shared' },
+      { id: 'copy-2', infoHash: 'same', name: 'Shared' },
+    ] as any;
+
+    await store.removeTorrent('copy-1');
+
+    expect(store.torrents.map((t) => t.id)).toEqual(['copy-2']);
   });
 
   it('posts an upload and refreshes the list when the server accepts it', async () => {
@@ -106,7 +120,7 @@ describe('Seedr store REST actions', () => {
 
     const store = useSeedrStore();
 
-    await expect(store.uploadTorrent(new File(['x'], 'dupe.torrent'))).rejects.toThrow('HTTP 409');
+    await expect(store.uploadTorrent(new File(['x'], 'dupe.torrent'))).rejects.toThrow('Torrent already loaded or invalid');
     expect(fetchMock()).toHaveBeenCalledTimes(1);
   });
 

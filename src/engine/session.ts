@@ -14,26 +14,26 @@ export function resetForSession(ctx: SeedContext): void {
 }
 
 export function registerSessionTorrents(ctx: SeedContext): void {
-  for (const [hash, torrent] of ctx.torrents) {
+  for (const [id, torrent] of ctx.torrents) {
     ctx.bandwidth.registerTorrent({
-      infoHash: hash,
+      id,
       seeders: torrent.seeders,
       leechers: torrent.leechers,
       active: torrent.active,
       eligible: false,
     });
     if (torrent.active) {
-      ctx.activatedAt.set(hash, Date.now());
-      ctx.scheduler.schedule(hash, 0);
+      ctx.activatedAt.set(id, Date.now());
+      ctx.scheduler.schedule(id, 0);
     }
   }
 }
 
 export async function announceStoppedForAll(ctx: SeedContext, timeoutMs: number): Promise<void> {
   const stopPromises: Promise<void>[] = [];
-  for (const [hash, torrent] of ctx.torrents) {
+  for (const [id, torrent] of ctx.torrents) {
     if (torrent.active && torrent.lastEvent !== 'stopped') {
-      stopPromises.push(ctx.announceForTorrent(hash, 'stopped'));
+      stopPromises.push(ctx.announceForTorrent(id, 'stopped'));
     }
   }
 
@@ -48,8 +48,8 @@ export async function announceStoppedForAll(ctx: SeedContext, timeoutMs: number)
 }
 
 export function persistState(ctx: SeedContext): void {
-  for (const [hash, torrent] of ctx.torrents) {
-    ctx.state.torrents[hash] = torrent.seedState;
+  for (const [id, torrent] of ctx.torrents) {
+    ctx.state.torrents[id] = torrent.seedState;
   }
   saveState(ctx.state);
 }

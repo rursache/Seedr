@@ -31,16 +31,16 @@ describe('Torrent Routes', () => {
     expect(body[0].name).toBe('test-torrent');
   });
 
-  it('DELETE /api/torrents/:infoHash rejects invalid hash format', async () => {
+  it('DELETE /api/torrents/:id rejects invalid hash format', async () => {
     const res = await server.inject({
       method: 'DELETE',
       url: '/api/torrents/not-a-valid-hash',
     });
     expect(res.statusCode).toBe(400);
-    expect(res.json().error).toMatch(/Invalid infoHash/);
+    expect(res.json().error).toMatch(/Invalid torrent id/);
   });
 
-  it('DELETE /api/torrents/:infoHash removes a torrent and its file', async () => {
+  it('DELETE /api/torrents/:id removes a torrent and its file', async () => {
     const hash = 'a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2';
     const res = await server.inject({
       method: 'DELETE',
@@ -51,7 +51,7 @@ describe('Torrent Routes', () => {
     expect(mockSM.removeTorrent).toHaveBeenCalledWith(hash, true);
   });
 
-  it('DELETE /api/torrents/:infoHash reports a file that could not be deleted', async () => {
+  it('DELETE /api/torrents/:id reports a file that could not be deleted', async () => {
     mockSM.removeTorrent.mockRejectedValueOnce(
       Object.assign(new Error('EACCES'), { code: 'EACCES' })
     );
@@ -64,7 +64,7 @@ describe('Torrent Routes', () => {
     expect(res.json().error).toMatch(/could not delete/i);
   });
 
-  it('DELETE /api/torrents/:infoHash returns 404 for unknown hash', async () => {
+  it('DELETE /api/torrents/:id returns 404 for unknown hash', async () => {
     mockSM.getTorrentList.mockReturnValueOnce([]);
     const hash = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
     const res = await server.inject({
@@ -74,16 +74,16 @@ describe('Torrent Routes', () => {
     expect(res.statusCode).toBe(404);
   });
 
-  it('POST /api/torrents/:infoHash/announce rejects invalid hash format', async () => {
+  it('POST /api/torrents/:id/announce rejects invalid hash format', async () => {
     const res = await server.inject({
       method: 'POST',
       url: '/api/torrents/xyz/announce',
     });
     expect(res.statusCode).toBe(400);
-    expect(res.json().error).toMatch(/Invalid infoHash/);
+    expect(res.json().error).toMatch(/Invalid torrent id/);
   });
 
-  it('POST /api/torrents/:infoHash/announce forces announce', async () => {
+  it('POST /api/torrents/:id/announce forces announce', async () => {
     const hash = 'a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2';
     const res = await server.inject({
       method: 'POST',
@@ -93,7 +93,7 @@ describe('Torrent Routes', () => {
     expect(mockSM.forceAnnounce).toHaveBeenCalledWith(hash);
   });
 
-  it('POST /api/torrents/:infoHash/announce returns 400 when engine not running', async () => {
+  it('POST /api/torrents/:id/announce returns 400 when engine not running', async () => {
     mockSM.isRunning.mockReturnValueOnce(false);
     const hash = 'a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2';
     const res = await server.inject({

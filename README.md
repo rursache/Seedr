@@ -110,9 +110,19 @@ All configuration is managed through the web UI Settings panel. Settings are per
 | Min Seeders | 1 | Only report upload when this many seeders are present |
 | Keep With Zero Leechers | true | Keep seeding torrents that have no leechers |
 | Skip If No Peers | true | Don't report upload if no peers are connected |
+| Allow Duplicate Torrents | false | Load the same torrent more than once when its announce URL or passkey differs (see [Duplicate Torrents](#duplicate-torrents)) |
 | Show Filename | true | Show .torrent filename instead of torrent title in the UI |
 | Theme | midnight | One of ten UI themes (see [Themes](#themes)) |
 | Color Style | auto | Whether the theme renders light or dark, or follows the OS (auto) |
+
+### Duplicate Torrents
+
+By default a torrent is loaded once per info hash, and a second `.torrent` with the same info hash is rejected even if its announce URL or passkey is different. Enabling **Allow duplicate torrents with different trackers** in Settings loads each copy as its own entry with its own peer id, stats and slot, so the same torrent can be announced to several trackers or tracker identities side by side. A copy with exactly the same trackers as one already loaded is still rejected
+
+Uploading a file whose name is already taken saves it as `name (2).torrent`, so copies never overwrite each other. Turning the setting off later keeps the copies that are already loaded, but on the next start only the first copy of each info hash is loaded and the others stay in the torrents folder untouched
+
+> [!WARNING]
+> Every copy announces from the same IP and port. Announcing one torrent to the same private tracker with several passkeys makes those accounts look like they share a machine, which most private trackers treat as multi-accounting and can ban for. Only use this with identities you are allowed to run together
 
 The following UI preferences are saved in the browser (localStorage) and not in `config.json`:
 
@@ -224,8 +234,8 @@ Color Style is separate from the theme: the theme picks the palette, Color Style
 | `GET` | `/api/config/clients` | List available client profiles |
 | `GET` | `/api/torrents` | List loaded torrents |
 | `POST` | `/api/torrents` | Upload a .torrent file (multipart) |
-| `DELETE` | `/api/torrents/:hash` | Remove a torrent |
-| `POST` | `/api/torrents/:hash/announce` | Force an immediate announce |
+| `DELETE` | `/api/torrents/:id` | Remove a torrent by the `id` from the torrent list |
+| `POST` | `/api/torrents/:id/announce` | Force an immediate announce |
 | `POST` | `/api/control/start` | Start seeding |
 | `POST` | `/api/control/stop` | Stop seeding |
 | `GET` | `/api/control/status` | Get engine status |

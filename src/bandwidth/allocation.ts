@@ -1,5 +1,5 @@
 export interface TorrentBandwidthInfo {
-  infoHash: string;
+  id: string;
   seeders: number;
   leechers: number;
   active: boolean;
@@ -7,7 +7,7 @@ export interface TorrentBandwidthInfo {
 }
 
 export interface BandwidthAllocation {
-  infoHash: string;
+  id: string;
   bytesPerSecond: number;
 }
 
@@ -37,15 +37,15 @@ export function computeAllocations(
   const floorBytes = equalShare * FLOOR_SHARE;
   const weightedPool = totalBytes - floorBytes * eligible.length;
 
-  const weights = eligible.map((t) => ({ infoHash: t.infoHash, weight: computeWeight(t) }));
+  const weights = eligible.map((t) => ({ id: t.id, weight: computeWeight(t) }));
   const totalWeight = weights.reduce((sum, w) => sum + w.weight, 0);
 
   if (totalWeight === 0) {
-    return eligible.map((t) => ({ infoHash: t.infoHash, bytesPerSecond: equalShare }));
+    return eligible.map((t) => ({ id: t.id, bytesPerSecond: equalShare }));
   }
 
   return weights.map((w) => ({
-    infoHash: w.infoHash,
+    id: w.id,
     bytesPerSecond: floorBytes + (w.weight / totalWeight) * weightedPool,
   }));
 }

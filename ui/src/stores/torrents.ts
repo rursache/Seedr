@@ -52,16 +52,16 @@ export function createTorrentsSlice(config: Ref<AppConfig | null>) {
     return result;
   }
 
-  async function forceAnnounce(infoHash: string) {
+  async function forceAnnounce(id: string) {
     try {
-      await api.postAnnounce(infoHash);
+      await api.postAnnounce(id);
     } catch {}
   }
 
-  async function removeTorrent(infoHash: string) {
-    torrents.value = torrents.value.filter((t) => t.infoHash !== infoHash);
+  async function removeTorrent(id: string) {
+    torrents.value = torrents.value.filter((t) => t.id !== id);
     try {
-      await api.deleteTorrent(infoHash);
+      await api.deleteTorrent(id);
     } catch {
       await fetchTorrents();
     }

@@ -1,4 +1,5 @@
 export interface TorrentInfo {
+  id: string;
   infoHash: string;
   name: string;
   fileName: string;
@@ -18,6 +19,7 @@ export interface TorrentInfo {
 }
 
 export interface TorrentStatusWire {
+  id?: string;
   meta?: { infoHash?: string; name?: string; filePath?: string; totalSize?: number };
   seedState?: { infoHash?: string; uploaded?: number };
   reportedUploaded?: number;

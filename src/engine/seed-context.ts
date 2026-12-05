@@ -24,7 +24,7 @@ export interface SeedContext {
   activatedAt: Map<string, number>;
   running: boolean;
 
-  announceForTorrent(infoHash: string, event: AnnounceEvent): Promise<void>;
+  announceForTorrent(id: string, event: AnnounceEvent): Promise<void>;
   createConnectionContext(): ConnectionContext;
   runPortCheck(): Promise<void>;
   startRotationTimer(): void;

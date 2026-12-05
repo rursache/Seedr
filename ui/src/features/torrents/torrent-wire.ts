@@ -2,6 +2,7 @@ import type { TorrentInfo, TorrentStatusWire } from '@/types';
 
 export function fromWire(t: TorrentStatusWire, index: number): TorrentInfo {
   return {
+    id: t.id || '',
     infoHash: t.seedState?.infoHash || t.meta?.infoHash || '',
     name: t.meta?.name || 'Unknown',
     fileName: (t.meta?.filePath || '').split('/').pop() || '',

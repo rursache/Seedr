@@ -57,8 +57,8 @@ export class BandwidthDispatcher extends EventEmitter {
     for (const alloc of this.getAllocations()) {
       const bytes = applyJitter(alloc.bytesPerSecond);
       tickTotal += bytes;
-      this.lastTickPerTorrent.set(alloc.infoHash, bytes);
-      this.ledger.add(alloc.infoHash, bytes);
+      this.lastTickPerTorrent.set(alloc.id, bytes);
+      this.ledger.add(alloc.id, bytes);
     }
 
     this.lastTickBytes = tickTotal;
@@ -66,32 +66,32 @@ export class BandwidthDispatcher extends EventEmitter {
   }
 
   registerTorrent(info: TorrentBandwidthInfo): void {
-    this.torrents.set(info.infoHash, info);
-    this.ledger.track(info.infoHash);
+    this.torrents.set(info.id, info);
+    this.ledger.track(info.id);
   }
 
-  updateTorrent(infoHash: string, update: Partial<TorrentBandwidthInfo>): void {
-    const existing = this.torrents.get(infoHash);
+  updateTorrent(id: string, update: Partial<TorrentBandwidthInfo>): void {
+    const existing = this.torrents.get(id);
     if (existing) {
       Object.assign(existing, update);
     }
   }
 
-  removeTorrent(infoHash: string): void {
-    this.torrents.delete(infoHash);
-    this.ledger.forget(infoHash);
+  removeTorrent(id: string): void {
+    this.torrents.delete(id);
+    this.ledger.forget(id);
   }
 
-  consumeAccumulated(infoHash: string): number {
-    return this.ledger.consume(infoHash);
+  consumeAccumulated(id: string): number {
+    return this.ledger.consume(id);
   }
 
-  getAccumulated(infoHash: string): number {
-    return this.ledger.get(infoHash);
+  getAccumulated(id: string): number {
+    return this.ledger.get(id);
   }
 
-  restoreAccumulated(infoHash: string, bytes: number): void {
-    this.ledger.restore(infoHash, bytes);
+  restoreAccumulated(id: string, bytes: number): void {
+    this.ledger.restore(id, bytes);
   }
 
   getGlobalRate(): number {
@@ -103,8 +103,8 @@ export class BandwidthDispatcher extends EventEmitter {
     return this.lastTickBytes;
   }
 
-  getActualTorrentRate(infoHash: string): number {
-    return this.lastTickPerTorrent.get(infoHash) || 0;
+  getActualTorrentRate(id: string): number {
+    return this.lastTickPerTorrent.get(id) || 0;
   }
 
   getAllocations(): BandwidthAllocation[] {

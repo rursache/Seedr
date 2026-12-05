@@ -12,6 +12,7 @@ function randomHex(len: number): string {
 function buildTorrentState(mock: MockTorrent, index: number): TorrentStatusView {
   const infoHash = randomHex(40);
   return {
+    id: randomHex(40),
     meta: {
       infoHash,
       name: mock.name,
@@ -83,6 +84,7 @@ export function getDemoStatus(): SeedrStatus {
 
 export function getDemoTorrentList(): TorrentListItem[] {
   return getDemoStatus().torrents.map((t, i) => ({
+    id: t.id,
     infoHash: t.seedState.infoHash,
     name: t.meta.name,
     fileName: basename(t.meta.filePath),

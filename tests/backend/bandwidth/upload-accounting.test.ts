@@ -14,7 +14,7 @@ describe('BandwidthDispatcher upload accounting', () => {
 
   describe('restoreAccumulated', () => {
     it('should restore bytes back to accumulator', () => {
-      dispatcher.registerTorrent({ infoHash: 'aaa', seeders: 1, leechers: 5, active: true, eligible: true });
+      dispatcher.registerTorrent({ id: 'aaa', seeders: 1, leechers: 5, active: true, eligible: true });
 
       dispatcher.restoreAccumulated('aaa', 32768);
       expect(dispatcher.getAccumulated('aaa')).toBe(32768);
@@ -28,7 +28,7 @@ describe('BandwidthDispatcher upload accounting', () => {
     });
 
     it('should add to existing accumulated bytes', () => {
-      dispatcher.registerTorrent({ infoHash: 'aaa', seeders: 1, leechers: 5, active: true, eligible: true });
+      dispatcher.registerTorrent({ id: 'aaa', seeders: 1, leechers: 5, active: true, eligible: true });
 
       dispatcher.restoreAccumulated('aaa', 1000);
       dispatcher.restoreAccumulated('aaa', 2000);
@@ -36,7 +36,7 @@ describe('BandwidthDispatcher upload accounting', () => {
     });
 
     it('should no-op on zero bytes', () => {
-      dispatcher.registerTorrent({ infoHash: 'aaa', seeders: 1, leechers: 5, active: true, eligible: true });
+      dispatcher.registerTorrent({ id: 'aaa', seeders: 1, leechers: 5, active: true, eligible: true });
 
       dispatcher.restoreAccumulated('aaa', 1000);
       dispatcher.restoreAccumulated('aaa', 0);
@@ -44,7 +44,7 @@ describe('BandwidthDispatcher upload accounting', () => {
     });
 
     it('should no-op on negative bytes', () => {
-      dispatcher.registerTorrent({ infoHash: 'aaa', seeders: 1, leechers: 5, active: true, eligible: true });
+      dispatcher.registerTorrent({ id: 'aaa', seeders: 1, leechers: 5, active: true, eligible: true });
 
       dispatcher.restoreAccumulated('aaa', 1000);
       dispatcher.restoreAccumulated('aaa', -500);
@@ -54,7 +54,7 @@ describe('BandwidthDispatcher upload accounting', () => {
 
   describe('chunk alignment (16 KB rounding)', () => {
     it('should round consumed bytes down to 16 KB boundary', () => {
-      dispatcher.registerTorrent({ infoHash: 'aaa', seeders: 1, leechers: 5, active: true, eligible: true });
+      dispatcher.registerTorrent({ id: 'aaa', seeders: 1, leechers: 5, active: true, eligible: true });
 
       dispatcher.restoreAccumulated('aaa', 50000);
       const consumed = dispatcher.consumeAccumulated('aaa');
@@ -62,7 +62,7 @@ describe('BandwidthDispatcher upload accounting', () => {
     });
 
     it('should keep remainder in accumulator', () => {
-      dispatcher.registerTorrent({ infoHash: 'aaa', seeders: 1, leechers: 5, active: true, eligible: true });
+      dispatcher.registerTorrent({ id: 'aaa', seeders: 1, leechers: 5, active: true, eligible: true });
 
       dispatcher.restoreAccumulated('aaa', 50000);
       dispatcher.consumeAccumulated('aaa');
@@ -70,7 +70,7 @@ describe('BandwidthDispatcher upload accounting', () => {
     });
 
     it('should return 0 when accumulated bytes < one chunk', () => {
-      dispatcher.registerTorrent({ infoHash: 'aaa', seeders: 1, leechers: 5, active: true, eligible: true });
+      dispatcher.registerTorrent({ id: 'aaa', seeders: 1, leechers: 5, active: true, eligible: true });
 
       dispatcher.restoreAccumulated('aaa', 10000);
       const consumed = dispatcher.consumeAccumulated('aaa');
@@ -79,7 +79,7 @@ describe('BandwidthDispatcher upload accounting', () => {
     });
 
     it('should carry remainder across multiple consumes', () => {
-      dispatcher.registerTorrent({ infoHash: 'aaa', seeders: 1, leechers: 5, active: true, eligible: true });
+      dispatcher.registerTorrent({ id: 'aaa', seeders: 1, leechers: 5, active: true, eligible: true });
 
       dispatcher.restoreAccumulated('aaa', 20000);
       expect(dispatcher.consumeAccumulated('aaa')).toBe(16384);
@@ -91,7 +91,7 @@ describe('BandwidthDispatcher upload accounting', () => {
     });
 
     it('should return exact amount when already chunk-aligned', () => {
-      dispatcher.registerTorrent({ infoHash: 'aaa', seeders: 1, leechers: 5, active: true, eligible: true });
+      dispatcher.registerTorrent({ id: 'aaa', seeders: 1, leechers: 5, active: true, eligible: true });
 
       dispatcher.restoreAccumulated('aaa', 16384 * 5);
       const consumed = dispatcher.consumeAccumulated('aaa');
@@ -100,7 +100,7 @@ describe('BandwidthDispatcher upload accounting', () => {
     });
 
     it('should work correctly with restoreAccumulated after rounded consume', () => {
-      dispatcher.registerTorrent({ infoHash: 'aaa', seeders: 1, leechers: 5, active: true, eligible: true });
+      dispatcher.registerTorrent({ id: 'aaa', seeders: 1, leechers: 5, active: true, eligible: true });
 
       dispatcher.restoreAccumulated('aaa', 40000);
       const consumed = dispatcher.consumeAccumulated('aaa');

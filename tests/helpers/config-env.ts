@@ -52,6 +52,7 @@ export function fullConfig(overrides: Record<string, unknown> = {}) {
     minLeechers: 2,
     minSeeders: 1,
     uploadRatioTarget: 1.5,
+    allowDuplicateTorrents: true,
     showFileName: false,
     theme: 'midnight',
     colorStyle: 'dark' as const,

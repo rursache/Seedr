@@ -12,6 +12,7 @@ export const configSchema = z.object({
   minLeechers: z.number().int().min(0).default(1),
   minSeeders: z.number().int().min(0).default(1),
   uploadRatioTarget: z.number().default(-1),
+  allowDuplicateTorrents: z.boolean().default(false),
   showFileName: z.boolean().default(true),
   theme: z.string().min(1).max(32).regex(/^[a-z0-9-]+$/).default('midnight'),
   colorStyle: z.enum(['auto', 'light', 'dark']).default('auto'),

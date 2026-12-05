@@ -13,7 +13,7 @@ describe('Scheduler', () => {
 
     const due = scheduler.getDueTasks();
     expect(due).toHaveLength(1);
-    expect(due[0]!.infoHash).toBe('hash1');
+    expect(due[0]!.id).toBe('hash1');
   });
 
   it('should not return tasks that are not yet due', () => {
@@ -31,7 +31,7 @@ describe('Scheduler', () => {
       setTimeout(() => {
         const due = scheduler.getDueTasks();
         if (due.length > 0) {
-          expect(due[0]!.infoHash).toBe('sooner');
+          expect(due[0]!.id).toBe('sooner');
         }
         resolve();
       }, 50);
@@ -46,7 +46,7 @@ describe('Scheduler', () => {
     expect(due).toHaveLength(0);
   });
 
-  it('should replace existing task for same infoHash', () => {
+  it('should replace existing task for same id', () => {
     scheduler.schedule('hash1', 0);
     scheduler.schedule('hash1', 60000);
 
@@ -88,7 +88,7 @@ describe('Scheduler', () => {
 
     const due = scheduler.getDueTasks();
     expect(due).toHaveLength(3);
-    const hashes = due.map((t) => t.infoHash).sort();
+    const hashes = due.map((t) => t.id).sort();
     expect(hashes).toEqual(['a', 'b', 'c']);
   });
 
