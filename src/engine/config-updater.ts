@@ -7,6 +7,8 @@ import { createLogger } from '../shared/logger.js';
 import { loadClientProfile } from '../emulation/profile-loader.js';
 import { generateKey, generatePeerId } from '../emulation/generators.js';
 import { checkRatioTarget, checkTorrentEligible } from './eligibility.js';
+import { setCompleted } from './completion.js';
+import { ratioRangeIssue } from '../config/ratio-range.js';
 import type { SeedContext } from './seed-context.js';
 
 const logger = createLogger('config-updater');
@@ -46,6 +48,8 @@ export async function updateConfig(
   const oldClient = oldConfig.client;
   const oldPort = oldConfig.port;
   const nextConfig = { ...oldConfig, ...updates };
+  const ratioIssue = ratioRangeIssue(nextConfig);
+  if (ratioIssue) throw new Error(ratioIssue);
   const clientChanged = !!updates.client && updates.client !== oldClient;
   let nextProfile = ctx.profile;
   const regeneratedStates = new Map<string, { peerId: Buffer; key: string }>();
@@ -102,11 +106,10 @@ export async function updateConfig(
     ctx.startRotationTimer();
   }
 
-  if (updates.uploadRatioTarget !== undefined) {
+  if (updates.uploadRatioTarget !== undefined || updates.maxRatioTarget !== undefined) {
     for (const [id, torrent] of ctx.torrents) {
       const completed = checkRatioTarget(ctx.config, torrent);
-      if (torrent.completed !== completed) {
-        torrent.completed = completed;
+      if (setCompleted(torrent, completed)) {
         logger.info(
           { name: torrent.meta.name, completed },
           completed

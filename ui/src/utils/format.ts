@@ -21,3 +21,18 @@ export function formatTime(ts: number): string {
   const time = d.toLocaleTimeString(undefined, { hour12: false });
   return sameDay ? time : `${d.toLocaleDateString(undefined, { day: '2-digit', month: 'short' })} ${time}`;
 }
+
+export function formatCountdown(ms: number): string {
+  if (!Number.isFinite(ms) || ms <= 60_000) return 'soon';
+  const minutes = Math.floor(ms / 60_000);
+  const days = Math.floor(minutes / 1440);
+  const hours = Math.floor((minutes % 1440) / 60);
+  if (days > 0) return hours > 0 ? `${days}d ${hours}h` : `${days}d`;
+  if (hours > 0) return `${hours}h ${minutes % 60}m`;
+  return `${minutes}m`;
+}
+
+export function formatRatio(uploaded: number, size: number): string {
+  if (!(size > 0)) return '0.00';
+  return (uploaded / size).toFixed(2);
+}

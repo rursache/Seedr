@@ -1,6 +1,7 @@
 import type { AnnounceEvent } from '../types/index.js';
 import { saveState } from '../config/state-store.js';
 import { checkRatioTarget } from './eligibility.js';
+import { setCompleted } from './completion.js';
 import type { SeedContext } from './seed-context.js';
 
 export function resetForSession(ctx: SeedContext): void {
@@ -9,7 +10,7 @@ export function resetForSession(ctx: SeedContext): void {
     torrent.lastEvent = '' as AnnounceEvent;
     torrent.consecutiveFailures = 0;
     torrent.lastFailureTransient = false;
-    torrent.completed = checkRatioTarget(ctx.config, torrent);
+    setCompleted(torrent, checkRatioTarget(ctx.config, torrent));
   }
 }
 

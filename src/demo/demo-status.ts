@@ -2,6 +2,8 @@ import { basename } from 'node:path';
 import type { SeedrStatus, TorrentListItem, TorrentStatusView } from '../types/index.js';
 import { MOCK_TORRENTS, type MockTorrent } from './fixtures.js';
 
+const HOUR_MS = 60 * 60 * 1000;
+
 function randomHex(len: number): string {
   const chars = '0123456789abcdef';
   let s = '';
@@ -46,6 +48,8 @@ function buildTorrentState(mock: MockTorrent, index: number): TorrentStatusView 
     lastFailureTransient: mock.lastFailureTransient ?? false,
     uploadRate: mock.uploadRate,
     reportedUploaded: mock.reportedUploaded,
+    ratioTarget: mock.completed ? Math.floor((mock.uploaded / mock.size) * 100) / 100 : null,
+    deletesAt: mock.completed ? Date.now() + (index + 1) * 26 * HOUR_MS : null,
   };
 }
 
@@ -101,5 +105,7 @@ export function getDemoTorrentList(): TorrentListItem[] {
     uploadRate: t.uploadRate,
     consecutiveFailures: t.consecutiveFailures,
     addedIndex: i,
+    ratioTarget: t.ratioTarget,
+    deletesAt: t.deletesAt,
   }));
 }

@@ -40,6 +40,12 @@ describe('event fields', () => {
     expect(eventDetail(event(1, 'x', {}))).toBe('');
   });
 
+  it('explains why a torrent was removed automatically', () => {
+    expect(eventDetail(event(1, 'torrent:removed', { reason: 'Deleted 2 days after reaching its ratio target' }))).toBe(
+      'Deleted 2 days after reaching its ratio target'
+    );
+  });
+
   it('reads the tracker only when it is a string', () => {
     expect(eventTracker(event(1, 'x', { tracker: 'http://t/announce' }))).toBe('http://t/announce');
     expect(eventTracker(event(1, 'x', { tracker: 42 }))).toBe('');

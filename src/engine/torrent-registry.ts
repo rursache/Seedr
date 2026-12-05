@@ -109,7 +109,8 @@ function isInfoHashLoaded(ctx: SeedContext, infoHash: string): boolean {
 export async function removeTorrent(
   ctx: SeedContext,
   id: string,
-  deleteFile = false
+  deleteFile = false,
+  reason?: string
 ): Promise<void> {
   const torrent = ctx.torrents.get(id);
   if (!torrent) return;
@@ -128,7 +129,12 @@ export async function removeTorrent(
   ctx.activatedAt.delete(id);
   delete ctx.state.torrents[id];
 
-  ctx.emit('torrent:removed', { id, infoHash: torrent.seedState.infoHash, name: torrent.meta.name });
+  ctx.emit('torrent:removed', {
+    id,
+    infoHash: torrent.seedState.infoHash,
+    name: torrent.meta.name,
+    ...(reason && { reason }),
+  });
   logger.info({ name: torrent.meta.name }, 'Torrent removed');
 
   if (wasOccupyingSlot && ctx.config.simultaneousSeed !== -1) {

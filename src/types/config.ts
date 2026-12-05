@@ -12,6 +12,8 @@ export interface AppConfig {
   minLeechers: number;
   minSeeders: number;
   uploadRatioTarget: number;
+  maxRatioTarget: number;
+  deleteCompletedAfterDays: number;
   allowDuplicateTorrents: boolean;
   showFileName: boolean;
   theme: string;

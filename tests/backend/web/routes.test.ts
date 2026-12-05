@@ -177,6 +177,30 @@ describe('Config Routes', () => {
     expect(res.json().client).toBe('test');
   });
 
+  it('PUT /api/config applies a valid ratio range', async () => {
+    const res = await server.inject({
+      method: 'PUT',
+      url: '/api/config',
+      payload: { uploadRatioTarget: 1, maxRatioTarget: 3, deleteCompletedAfterDays: 2 },
+    });
+
+    expect(res.statusCode).toBe(200);
+    expect(mockSM.updateConfig).toHaveBeenCalledWith({ uploadRatioTarget: 1, maxRatioTarget: 3, deleteCompletedAfterDays: 2 });
+  });
+
+  it.each([
+    [{ uploadRatioTarget: 3, maxRatioTarget: 2 }, /lower than the min/],
+    [{ maxRatioTarget: 2 }, /min ratio target before/],
+    [{ maxRatioTarget: 0 }, /maxRatioTarget/],
+    [{ deleteCompletedAfterDays: -2 }, /deleteCompletedAfterDays/],
+  ])('PUT /api/config rejects %j without touching the config', async (payload, message) => {
+    const res = await server.inject({ method: 'PUT', url: '/api/config', payload });
+
+    expect(res.statusCode).toBe(400);
+    expect(res.json().error).toMatch(message);
+    expect(mockSM.updateConfig).not.toHaveBeenCalled();
+  });
+
   it('GET /api/config/clients returns client list', async () => {
     const res = await server.inject({ method: 'GET', url: '/api/config/clients' });
     expect(res.statusCode).toBe(200);

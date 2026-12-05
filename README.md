@@ -105,7 +105,9 @@ All configuration is managed through the web UI Settings panel. Settings are per
 | Max Upload Rate | 500 KB/s | Maximum simulated upload speed |
 | Max Active Torrents | -1 (all) | How many torrents to seed at once (-1 = unlimited) |
 | Seed Rotation Interval | 15 | Minutes between rotating active torrents when Max Active Torrents is limited |
-| Upload Ratio Target | -1 (unlimited) | Mark torrent completed after reaching this ratio; it keeps announcing but stops simulated upload (-1 = never complete by ratio) |
+| Min Ratio Target | -1 (unlimited) | Mark torrent completed after reaching this ratio; it keeps announcing but stops simulated upload (-1 = never complete by ratio) |
+| Max Ratio Target | -1 (same as min) | When set, each torrent gets its own target drawn once between the min and the max, so torrents don't all stop at the same ratio. The draw is saved in `state.json` and stays the same across restarts |
+| Delete After Ratio Target | -1 (never) | Delete a torrent and its `.torrent` file this many days after it reached its ratio target. Needs a ratio target, and torrents that never reach it are never deleted |
 | Min Leechers | 1 | Only report upload when this many leechers are present |
 | Min Seeders | 1 | Only report upload when this many seeders are present |
 | Keep With Zero Leechers | true | Keep seeding torrents that have no leechers |

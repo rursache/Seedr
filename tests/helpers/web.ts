@@ -21,7 +21,7 @@ export function createMockSeedManager(overrides: Record<string, unknown> = {}) {
     start: vi.fn(),
     stop: vi.fn(),
     getStatus: vi.fn(() => ({ running: true, torrents: [] })),
-    getConfig: vi.fn(() => ({ client: 'test', port: 49152 })),
+    getConfig: vi.fn(() => ({ client: 'test', port: 49152, uploadRatioTarget: -1, maxRatioTarget: -1 })),
     updateConfig: vi.fn((cfg: unknown) => cfg),
     getClientFiles: vi.fn(() => ['qbittorrent-5.1.0', 'deluge-2.1.1']),
     runPortCheck: vi.fn(),

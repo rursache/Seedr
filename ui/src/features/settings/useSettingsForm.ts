@@ -20,6 +20,8 @@ const DEFAULT_FORM: AppConfig = {
   minLeechers: 1,
   minSeeders: 1,
   uploadRatioTarget: -1,
+  maxRatioTarget: -1,
+  deleteCompletedAfterDays: -1,
   allowDuplicateTorrents: false,
   showFileName: true,
   theme: DEFAULT_THEME,

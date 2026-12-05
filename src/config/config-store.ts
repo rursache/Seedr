@@ -3,6 +3,7 @@ import type { AppConfig } from '../types/index.js';
 import { createLogger } from '../shared/logger.js';
 import { CONFIG_PATH, ensureDataDirs } from './paths.js';
 import { configSchema } from './schema.js';
+import { withUsableMaxRatio } from './ratio-range.js';
 import { pickDefaultClient, syncBundledClients } from './client-profiles.js';
 
 const logger = createLogger('config');
@@ -61,10 +62,17 @@ export function loadConfig(): AppConfig {
 
   const strict = configSchema.safeParse(raw);
   if (strict.success) {
-    return strict.data as AppConfig;
+    const { config, repaired } = withUsableMaxRatio(strict.data as AppConfig);
+    if (repaired) {
+      logger.warn({ repairedFields: ['maxRatioTarget'] }, 'Config had invalid entries, repaired with defaults');
+      saveConfig(config);
+    }
+    return config;
   }
 
-  const { config, repairedFields } = repairConfig(raw);
+  const repairedResult = repairConfig(raw);
+  const { config, repaired } = withUsableMaxRatio(repairedResult.config);
+  const repairedFields = repaired ? [...repairedResult.repairedFields, 'maxRatioTarget'] : repairedResult.repairedFields;
   logger.warn({ repairedFields }, 'Config had invalid entries, repaired with defaults');
   saveConfig(config);
   return config;

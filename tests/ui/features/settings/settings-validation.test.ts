@@ -5,6 +5,7 @@ import {
   validateSimultaneousSeed,
   validateRotationInterval,
   validateRatioTarget,
+  validateDeleteAfterDays,
   validatePeerCounts,
   settingsWarnings,
   hasWarnings,
@@ -78,15 +79,38 @@ describe('validateRotationInterval', () => {
 });
 
 describe('validateRatioTarget', () => {
-  it('accepts -1 and positive ratios', () => {
-    expect(validateRatioTarget(-1)).toBeNull();
-    expect(validateRatioTarget(0.5)).toBeNull();
-    expect(validateRatioTarget(2)).toBeNull();
+  it('accepts -1 and positive ratios with no max', () => {
+    expect(validateRatioTarget(-1, -1)).toBeNull();
+    expect(validateRatioTarget(0.5, -1)).toBeNull();
+    expect(validateRatioTarget(2, -1)).toBeNull();
   });
 
   it('rejects zero and other non-positive values', () => {
-    expect(validateRatioTarget(0)).not.toBeNull();
-    expect(validateRatioTarget(-5)).not.toBeNull();
+    expect(validateRatioTarget(0, -1)).not.toBeNull();
+    expect(validateRatioTarget(-5, -1)).not.toBeNull();
+  });
+
+  it('accepts a range and a max equal to the min', () => {
+    expect(validateRatioTarget(1.5, 3)).toBeNull();
+    expect(validateRatioTarget(2, 2)).toBeNull();
+  });
+
+  it('rejects a max below the min, a max without a min and a non-positive max', () => {
+    expect(validateRatioTarget(3, 1.5)).toMatch(/lower than the min/);
+    expect(validateRatioTarget(-1, 2)).toMatch(/min ratio target before/);
+    expect(validateRatioTarget(1, 0)).not.toBeNull();
+  });
+});
+
+describe('validateDeleteAfterDays', () => {
+  it('accepts never, zero and whole or fractional days', () => {
+    expect(validateDeleteAfterDays(-1)).toBeNull();
+    expect(validateDeleteAfterDays(0)).toBeNull();
+    expect(validateDeleteAfterDays(2.5)).toBeNull();
+  });
+
+  it('rejects other negative values', () => {
+    expect(validateDeleteAfterDays(-2)).not.toBeNull();
   });
 });
 
@@ -116,6 +140,8 @@ describe('settingsWarnings', () => {
     minLeechers: 1,
     minSeeders: 1,
     uploadRatioTarget: -1,
+    maxRatioTarget: -1,
+    deleteCompletedAfterDays: -1,
     allowDuplicateTorrents: false,
     showFileName: true,
     theme: 'midnight',
@@ -134,6 +160,7 @@ describe('settingsWarnings', () => {
       minUploadRate: 600,
       simultaneousSeed: 3,
       uploadRatioTarget: 0,
+      deleteCompletedAfterDays: -3,
       minSeeders: -1,
     });
 
@@ -142,6 +169,7 @@ describe('settingsWarnings', () => {
     expect(warnings.seed).toBeNull();
     expect(warnings.rotation).not.toBeNull();
     expect(warnings.ratio).not.toBeNull();
+    expect(warnings.deletion).not.toBeNull();
     expect(warnings.peer).not.toBeNull();
     expect(hasWarnings(warnings)).toBe(true);
   });

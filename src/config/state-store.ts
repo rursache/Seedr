@@ -35,6 +35,12 @@ export function saveState(state: SeedState): void {
 }
 
 export function claimSeedState(state: SeedState, id: string, infoHash: string): TorrentSeedState {
+  const seedState = takeSeedState(state, id, infoHash);
+  seedState.ratioRoll ??= Math.random();
+  return seedState;
+}
+
+function takeSeedState(state: SeedState, id: string, infoHash: string): TorrentSeedState {
   const existing = state.torrents[id];
   if (existing) return existing;
 

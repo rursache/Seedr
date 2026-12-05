@@ -2,6 +2,8 @@ import { basename } from 'node:path';
 import type { PortCheckStatus, SeedrStatus, TorrentListItem } from '../types/index.js';
 import { infoHashToHex } from '../torrents/torrent-parser.js';
 import type { SeedContext } from './seed-context.js';
+import { ratioTargetFor } from './ratio-target.js';
+import { deletionDueAt } from './auto-delete.js';
 
 export interface StatusExtras {
   startTime: number;
@@ -17,6 +19,8 @@ export function buildStatus(ctx: SeedContext, extras: StatusExtras): SeedrStatus
       peerId: t.peerId.toString('hex'),
       uploadRate: ctx.bandwidth.getActualTorrentRate(t.id),
       reportedUploaded: t.seedState.uploaded,
+      ratioTarget: ratioTargetFor(ctx.config, t.seedState),
+      deletesAt: deletionDueAt(ctx.config, t),
       seedState: {
         ...t.seedState,
         uploaded: t.seedState.uploaded + unreported,
@@ -59,6 +63,8 @@ export function buildTorrentList(ctx: SeedContext): TorrentListItem[] {
       uploadRate: ctx.running ? ctx.bandwidth.getActualTorrentRate(id) : 0,
       consecutiveFailures: t.consecutiveFailures,
       addedIndex: i,
+      ratioTarget: ratioTargetFor(ctx.config, t.seedState),
+      deletesAt: deletionDueAt(ctx.config, t),
     };
   });
 }

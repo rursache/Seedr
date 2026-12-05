@@ -166,6 +166,33 @@ describe('SeedManager lifecycle and config updates', () => {
     saveSpy.mockRestore();
   });
 
+  it('un-completes torrents and restarts their deletion countdown when the max ratio target rises', async () => {
+    const saveSpy = vi.spyOn(configStore, 'saveConfig').mockImplementation(() => {});
+    const manager = createLifecycleManager({ uploadRatioTarget: 1 });
+    const torrent = makeTorrent('a', { completed: true });
+    torrent.seedState.uploaded = 1500;
+    torrent.seedState.ratioRoll = 0.5;
+    torrent.seedState.completedAt = 1;
+    manager.torrents.set(torrent.id, torrent);
+
+    await manager.updateConfig({ maxRatioTarget: 3 });
+
+    expect(torrent.completed).toBe(false);
+    expect(torrent.seedState.completedAt).toBeUndefined();
+    saveSpy.mockRestore();
+  });
+
+  it('rejects a ratio range with the max below the min and leaves the config untouched', async () => {
+    const saveSpy = vi.spyOn(configStore, 'saveConfig').mockImplementation(() => {});
+    const manager = createLifecycleManager({ uploadRatioTarget: 2 });
+
+    await expect(manager.updateConfig({ maxRatioTarget: 1 })).rejects.toThrow(/lower than the min/);
+
+    expect(manager.config.maxRatioTarget).toBe(-1);
+    expect(saveSpy).not.toHaveBeenCalled();
+    saveSpy.mockRestore();
+  });
+
   it('rebalances active slots and restarts rotation timer when simultaneousSeed changes while running', async () => {
     const saveSpy = vi.spyOn(configStore, 'saveConfig').mockImplementation(() => {});
     const manager = createLifecycleManager({ simultaneousSeed: -1, seedRotationInterval: 15 });

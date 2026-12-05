@@ -77,6 +77,8 @@ describe('Seedr store socket bindings', () => {
       uploadRate: 0,
       consecutiveFailures: 0,
       addedIndex: 0,
+      ratioTarget: null,
+      deletesAt: null,
     });
     expect(store.torrents[1]).toMatchObject({ infoHash: 'from-meta', name: 'Second', addedIndex: 1 });
   });

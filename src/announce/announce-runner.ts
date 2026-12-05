@@ -4,6 +4,7 @@ import { performAnnounce } from './announcer.js';
 import { checkRatioTarget, checkTorrentEligible } from '../engine/eligibility.js';
 import { clampAnnounceIntervalMs, getAnnounceRetryDelay, isTransientAnnounceError } from './retry-policy.js';
 import { freeCompletedSlot } from '../engine/slot-manager.js';
+import { setCompleted } from '../engine/completion.js';
 import type { SeedContext } from '../engine/seed-context.js';
 
 const logger = createLogger('announce-runner');
@@ -80,7 +81,7 @@ async function doAnnounce(ctx: SeedContext, id: string, event: AnnounceEvent): P
     torrent.lastFailureTransient = false;
 
     if (checkRatioTarget(ctx.config, torrent) && !torrent.completed) {
-      torrent.completed = true;
+      setCompleted(torrent, true);
       logger.info({ name: torrent.meta.name }, 'Upload ratio target reached');
       ctx.emit('torrent:completed', { id, infoHash: torrent.seedState.infoHash, name: torrent.meta.name });
 

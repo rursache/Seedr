@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { announceStoppedForAll } from '@src/engine/session.js';
+import { announceStoppedForAll, resetForSession } from '@src/engine/session.js';
 import type { TorrentRuntimeState } from '@src/types/index.js';
 import { makeManagedTorrent } from '@tests/helpers/fixtures.js';
 import { createTestManager } from '@tests/helpers/seed-manager.js';
@@ -64,5 +64,39 @@ describe('announceStoppedForAll', () => {
     await announceStoppedForAll(ctx, 10_000);
 
     expect(vi.getTimerCount()).toBe(0);
+  });
+});
+
+describe('resetForSession', () => {
+  it('starts the deletion countdown for torrents already past their target and clears it for the rest', () => {
+    const ctx = setup([
+      ['a', { completed: false }],
+      ['b', { completed: true }],
+    ]);
+    ctx.config.uploadRatioTarget = 1;
+    const done = ctx.torrents.get('a'.repeat(40))!;
+    const pending = ctx.torrents.get('b'.repeat(40))!;
+    done.seedState.uploaded = 2000;
+    pending.seedState.uploaded = 10;
+    pending.seedState.completedAt = 5;
+
+    resetForSession(ctx);
+
+    expect(done.completed).toBe(true);
+    expect(done.seedState.completedAt).toEqual(expect.any(Number));
+    expect(pending.completed).toBe(false);
+    expect(pending.seedState.completedAt).toBeUndefined();
+  });
+
+  it('keeps the original countdown of a torrent that completed in an earlier run', () => {
+    const ctx = setup([['a', { completed: true }]]);
+    ctx.config.uploadRatioTarget = 1;
+    const torrent = ctx.torrents.get('a'.repeat(40))!;
+    torrent.seedState.uploaded = 2000;
+    torrent.seedState.completedAt = 42;
+
+    resetForSession(ctx);
+
+    expect(torrent.seedState.completedAt).toBe(42);
   });
 });

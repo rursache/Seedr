@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, onUnmounted } from 'vue';
 import { useSeedrStore, type TorrentInfo } from '@/stores/seedr';
-import { formatBytes, formatSpeed } from '@/utils/format';
+import { formatBytes, formatCountdown, formatRatio, formatSpeed } from '@/utils/format';
 import { getTorrentStatusBadge } from './torrent-status';
 
 const props = defineProps<{ torrent: TorrentInfo; showFileName: boolean }>();
@@ -10,6 +10,16 @@ const store = useSeedrStore();
 
 const status = computed(() =>
   getTorrentStatusBadge(props.torrent, store.status?.running, store.isTorrentEligible(props.torrent))
+);
+
+const ratioProgress = computed(() =>
+  props.torrent.ratioTarget === null
+    ? null
+    : `${formatRatio(props.torrent.reportedUploaded, props.torrent.size)} / ${props.torrent.ratioTarget.toFixed(2)}`
+);
+
+const deletesIn = computed(() =>
+  props.torrent.deletesAt === null ? null : formatCountdown(props.torrent.deletesAt - Date.now())
 );
 
 const confirmingRemove = ref(false);
@@ -57,6 +67,8 @@ function announce() {
         <span class="text-info-accent">{{ torrent.seeding && !torrent.completed ? formatSpeed(torrent.uploadRate || 0) : '--' }}</span>
         <span title="Local simulated upload">Local: {{ formatBytes(torrent.uploaded) }}</span>
         <span class="hidden sm:inline text-content-faint" title="Reported to tracker">Reported: {{ formatBytes(torrent.reportedUploaded) }}</span>
+        <span v-if="ratioProgress" title="Reported ratio / ratio target">Ratio: {{ ratioProgress }}</span>
+        <span v-if="deletesIn" class="text-danger-accent" title="Deleted automatically after reaching its ratio target">Deletes in {{ deletesIn }}</span>
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <button

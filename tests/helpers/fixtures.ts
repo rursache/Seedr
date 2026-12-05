@@ -21,6 +21,8 @@ export function makeConfig(overrides: Partial<AppConfig> = {}): AppConfig {
     minLeechers: 1,
     minSeeders: 1,
     uploadRatioTarget: -1,
+    maxRatioTarget: -1,
+    deleteCompletedAfterDays: -1,
     allowDuplicateTorrents: false,
     showFileName: true,
     theme: 'midnight',

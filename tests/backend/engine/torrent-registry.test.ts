@@ -160,6 +160,19 @@ describe('addTorrent', () => {
     expect(torrent.announceCount).toBe(9);
   });
 
+  it('draws a ratio roll for a new torrent and keeps the persisted one on reload', () => {
+    const { ctx } = setup();
+    ctx.state.torrents[entryOf('b')] = makeSeedState({ infoHash: hashOf('b'), ratioRoll: 0.42 });
+
+    addTorrent(ctx, '/torrents/a.torrent');
+    addTorrent(ctx, '/torrents/b.torrent');
+
+    const roll = ctx.torrents.get(entryOf('a'))!.seedState.ratioRoll!;
+    expect(roll).toBeGreaterThanOrEqual(0);
+    expect(roll).toBeLessThan(1);
+    expect(ctx.torrents.get(entryOf('b'))!.seedState.ratioRoll).toBe(0.42);
+  });
+
   it('moves seed state saved under the bare info hash to the entry id', () => {
     const { ctx } = setup({ allowDuplicateTorrents: true });
     const legacy = makeSeedState({ infoHash: hashOf('a'), uploaded: 777 });

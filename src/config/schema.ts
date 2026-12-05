@@ -12,6 +12,8 @@ export const configSchema = z.object({
   minLeechers: z.number().int().min(0).default(1),
   minSeeders: z.number().int().min(0).default(1),
   uploadRatioTarget: z.number().default(-1),
+  maxRatioTarget: z.number().refine((v) => v === -1 || v > 0, { message: 'Must be -1 (same as the min) or a positive number' }).default(-1),
+  deleteCompletedAfterDays: z.number().refine((v) => v === -1 || v >= 0, { message: 'Must be -1 (never) or 0 or more' }).default(-1),
   allowDuplicateTorrents: z.boolean().default(false),
   showFileName: z.boolean().default(true),
   theme: z.string().min(1).max(32).regex(/^[a-z0-9-]+$/).default('midnight'),
@@ -27,6 +29,8 @@ export const stateSchema = z.object({
       downloaded: z.number(),
       lastAnnounce: z.number(),
       announceCount: z.number(),
+      ratioRoll: z.number().min(0).max(1).optional(),
+      completedAt: z.number().optional(),
     })
   ),
   lastSaved: z.number(),

@@ -49,6 +49,29 @@ describe('loadConfig', () => {
     expect(config.showFileName).toBe(false);
   });
 
+  it('should keep an older config working as a fixed ratio target with auto delete off', () => {
+    const legacy: Record<string, unknown> = fullConfig({ uploadRatioTarget: 2 });
+    delete legacy.maxRatioTarget;
+    delete legacy.deleteCompletedAfterDays;
+    env.writeConfig(legacy);
+
+    const config = loadConfig();
+
+    expect(config.uploadRatioTarget).toBe(2);
+    expect(config.maxRatioTarget).toBe(-1);
+    expect(config.deleteCompletedAfterDays).toBe(-1);
+  });
+
+  it('should drop a max ratio target that is below the min and keep the min', () => {
+    env.writeConfig(fullConfig({ uploadRatioTarget: 3, maxRatioTarget: 2 }));
+
+    const config = loadConfig();
+
+    expect(config.uploadRatioTarget).toBe(3);
+    expect(config.maxRatioTarget).toBe(-1);
+    expect(env.readConfig().maxRatioTarget).toBe(-1);
+  });
+
   it('should apply defaults for missing fields while keeping valid ones', () => {
     env.writeConfig({ client: 'custom.client', port: 9999 });
 

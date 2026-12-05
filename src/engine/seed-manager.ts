@@ -40,12 +40,14 @@ import {
   resetForSession,
 } from './session.js';
 import { IntervalTimer } from './timers.js';
+import { deleteDueTorrents } from './auto-delete.js';
 
 const logger = createLogger('seed-manager');
 
 const STATE_SAVE_INTERVAL = 60_000;
 const POLL_INTERVAL = 1_000;
 const STOP_ANNOUNCE_TIMEOUT = 10_000;
+const AUTO_DELETE_INTERVAL = 60_000;
 
 export class SeedManager extends EventEmitter implements SeedContext {
   config!: AppConfig;
@@ -64,6 +66,8 @@ export class SeedManager extends EventEmitter implements SeedContext {
   readonly pollTimer = new IntervalTimer();
   readonly stateSaveTimer = new IntervalTimer();
   readonly rotationTimer = new IntervalTimer();
+  readonly autoDeleteTimer = new IntervalTimer();
+  private autoDeleting: Promise<void> | null = null;
   private stopping = false;
   private fileWatcher: FSWatcher | null = null;
   private startTime = 0;
@@ -111,6 +115,7 @@ export class SeedManager extends EventEmitter implements SeedContext {
       this.startRotationTimer();
       this.pollTimer.start(() => pollScheduler(this), POLL_INTERVAL);
       this.stateSaveTimer.start(() => persistState(this), STATE_SAVE_INTERVAL);
+      this.autoDeleteTimer.start(() => void this.deleteDueTorrents(), AUTO_DELETE_INTERVAL);
 
       this.emit('started');
       logger.info({ port: this.connection.port, ip: this.connection.externalIp }, 'Seeding started');
@@ -173,6 +178,14 @@ export class SeedManager extends EventEmitter implements SeedContext {
     this.pollTimer.stop();
     this.stateSaveTimer.stop();
     this.rotationTimer.stop();
+    this.autoDeleteTimer.stop();
+  }
+
+  deleteDueTorrents(): Promise<void> {
+    this.autoDeleting ??= deleteDueTorrents(this).finally(() => {
+      this.autoDeleting = null;
+    });
+    return this.autoDeleting;
   }
 
   startRotationTimer(): void {
@@ -215,8 +228,8 @@ export class SeedManager extends EventEmitter implements SeedContext {
     return addTorrent(this, filePath);
   }
 
-  async removeTorrent(id: string, deleteFile = false): Promise<void> {
-    return removeTorrent(this, id, deleteFile);
+  async removeTorrent(id: string, deleteFile = false, reason?: string): Promise<void> {
+    return removeTorrent(this, id, deleteFile, reason);
   }
 
   getConfig(): AppConfig {

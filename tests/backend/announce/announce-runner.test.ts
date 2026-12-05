@@ -222,6 +222,7 @@ describe('announceForTorrent', () => {
     await ctx.announceLocks.get(hash);
 
     expect(torrent.completed).toBe(true);
+    expect(torrent.seedState.completedAt).toEqual(expect.any(Number));
     expect(torrent.active).toBe(false);
     expect(queued.torrent.active).toBe(true);
     expect(ctx.scheduler.schedule).toHaveBeenCalledWith(queued.hash, 0);
@@ -230,6 +231,23 @@ describe('announceForTorrent', () => {
     ]);
     expect(mockedAnnounce.mock.calls.map(([options]) => options.event)).toEqual(['', 'stopped']);
     expect(ctx.bandwidth.updateTorrent).toHaveBeenCalledWith(hash, expect.objectContaining({ eligible: false }));
+  });
+
+  it('completes each torrent at the target drawn for it within the ratio range', async () => {
+    const { ctx, add } = setup({ uploadRatioTarget: 1, maxRatioTarget: 3, simultaneousSeed: -1 });
+    const low = add('a', { lastEvent: 'started' });
+    const high = add('b', { lastEvent: 'started' });
+    low.torrent.seedState.ratioRoll = 0;
+    high.torrent.seedState.ratioRoll = 0.5;
+    low.torrent.seedState.uploaded = 1500;
+    high.torrent.seedState.uploaded = 1500;
+    mockedAnnounce.mockResolvedValue(succeeded());
+
+    await announceForTorrent(ctx, low.hash, '');
+    await announceForTorrent(ctx, high.hash, '');
+
+    expect(low.torrent.completed).toBe(true);
+    expect(high.torrent.completed).toBe(false);
   });
 
   it('keeps a completed torrent active when slots are unlimited and only reports completion once', async () => {

@@ -109,4 +109,26 @@ describe('buildTorrentList', () => {
       ['torrent-b', 1],
     ]);
   });
+
+  it('reports each torrent\'s ratio target and when it will be deleted', () => {
+    const { ctx, torrent } = setup(true);
+    ctx.config.uploadRatioTarget = 1;
+    ctx.config.maxRatioTarget = 3;
+    ctx.config.deleteCompletedAfterDays = 2;
+    torrent.seedState.ratioRoll = 0.5;
+    torrent.completed = true;
+    torrent.seedState.completedAt = 1_000;
+
+    const [item] = buildTorrentList(ctx);
+    const view = buildStatus(ctx, { startTime: Date.now(), portCheck: PORT_CHECK }).torrents[0]!;
+
+    expect(item).toMatchObject({ ratioTarget: 2, deletesAt: 1_000 + 2 * 24 * 60 * 60 * 1000 });
+    expect(view).toMatchObject({ ratioTarget: 2, deletesAt: 1_000 + 2 * 24 * 60 * 60 * 1000 });
+  });
+
+  it('reports no target and no deletion while both are off', () => {
+    const { ctx } = setup(true);
+
+    expect(buildTorrentList(ctx)[0]).toMatchObject({ ratioTarget: null, deletesAt: null });
+  });
 });

@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import type { SeedManager } from '../../engine/seed-manager.js';
 import { validateConfigUpdate } from '../../config/config-store.js';
+import { ratioRangeIssue } from '../../config/ratio-range.js';
 
 export function registerConfigRoutes(server: FastifyInstance, seedManager: SeedManager): void {
   server.get('/api/config', async () => {
@@ -13,6 +14,11 @@ export function registerConfigRoutes(server: FastifyInstance, seedManager: SeedM
       validated = validateConfigUpdate(request.body);
     } catch (err: any) {
       return reply.status(400).send({ error: err.message });
+    }
+
+    const ratioIssue = ratioRangeIssue({ ...seedManager.getConfig(), ...validated });
+    if (ratioIssue) {
+      return reply.status(400).send({ error: ratioIssue });
     }
 
     try {

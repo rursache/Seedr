@@ -26,8 +26,28 @@ defineProps<{ form: AppConfig; warnings: SettingsWarnings }>();
     <FieldWarning :message="warnings.seed" />
     <FieldWarning :message="warnings.rotation" />
 
-    <NumberField v-model="form.uploadRatioTarget" label="Ratio Target" hint="(-1 = unlimited)" step="0.1" />
+    <div class="grid grid-cols-2 gap-3">
+      <NumberField v-model="form.uploadRatioTarget" label="Min Ratio Target" hint="(-1 = unlimited)" step="0.1" />
+      <NumberField
+        v-model="form.maxRatioTarget"
+        label="Max Ratio Target"
+        hint="(-1 = same as min)"
+        step="0.1"
+        :disabled="form.uploadRatioTarget === -1"
+        class="disabled:opacity-40 disabled:cursor-not-allowed"
+      />
+    </div>
     <FieldWarning :message="warnings.ratio" />
+
+    <NumberField
+      v-model="form.deleteCompletedAfterDays"
+      label="Delete After Ratio Target"
+      hint="(days, -1 = never)"
+      min="-1"
+      :disabled="form.uploadRatioTarget === -1"
+      class="disabled:opacity-40 disabled:cursor-not-allowed"
+    />
+    <FieldWarning :message="warnings.deletion" />
 
     <div class="grid grid-cols-2 gap-3">
       <NumberField v-model="form.minLeechers" label="Min Leechers" min="0" />
