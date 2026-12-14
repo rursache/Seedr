@@ -22,16 +22,46 @@ if (typeof window !== 'undefined' && window.matchMedia) {
   query.addEventListener('change', (e) => { prefersDark.value = e.matches; });
 }
 
+const APPEARANCE_KEY = 'seedr-appearance';
+
+interface Appearance {
+  theme?: string;
+  colorStyle?: string;
+}
+
+function readCachedAppearance(): Appearance {
+  try {
+    return JSON.parse(localStorage.getItem(APPEARANCE_KEY) ?? '{}') as Appearance;
+  } catch {
+    return {};
+  }
+}
+
+function applyAppearance({ theme, colorStyle }: Appearance): void {
+  const style = resolveColorStyle(colorStyle);
+  const root = document.documentElement;
+  root.dataset['theme'] = resolveTheme(theme);
+  root.dataset['colorStyle'] = style === 'auto' ? (prefersDark.value ? 'dark' : 'light') : style;
+}
+
+export function useCachedTheme(): void {
+  const cached = readCachedAppearance();
+  watchEffect(() => applyAppearance(cached));
+}
+
 export function useTheme(): void {
   const store = useSeedrStore();
 
   watchEffect(() => {
-    const theme = resolveTheme(previewTheme.value ?? store.config?.theme);
-    const style = resolveColorStyle(previewColorStyle.value ?? store.config?.colorStyle);
-    const resolved = style === 'auto' ? (prefersDark.value ? 'dark' : 'light') : style;
+    applyAppearance({
+      theme: previewTheme.value ?? store.config?.theme,
+      colorStyle: previewColorStyle.value ?? store.config?.colorStyle,
+    });
+  });
 
-    const root = document.documentElement;
-    root.dataset['theme'] = theme;
-    root.dataset['colorStyle'] = resolved;
+  watchEffect(() => {
+    if (!store.config) return;
+    const saved: Appearance = { theme: store.config.theme, colorStyle: store.config.colorStyle };
+    localStorage.setItem(APPEARANCE_KEY, JSON.stringify(saved));
   });
 }

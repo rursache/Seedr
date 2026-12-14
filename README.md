@@ -161,7 +161,7 @@ Directory variables (`DATA_DIR`, `CLIENTS_DIR`, `TORRENTS_DIR`) and the auth var
 
 The web UI and API have **no authentication by default** - this is intentional since Seedr is designed to run locally or in Docker with only the BitTorrent port exposed to the internet.
 
-To enable optional Basic Auth, set both `USERNAME` and `PASSWORD`:
+To enable optional authentication, set both `USERNAME` and `PASSWORD`:
 
 ```bash
 # Docker Compose - add to the environment section in docker-compose.yml
@@ -178,7 +178,11 @@ docker run -d --name seedr -p 8080:8080 -v ./data:/data \
 USERNAME=admin PASSWORD=changeme npm start
 ```
 
-When enabled, the browser will prompt for credentials when accessing the UI. All API endpoints and WebSocket connections are protected. If only one of the two variables is set, authentication remains disabled.
+When enabled, the web UI shows its own sign in page, styled with the current theme, and a sign out button in the header. Signing in sets an `HttpOnly`, `SameSite=Strict` session cookie valid for 7 days. Sessions are not stored anywhere, so restarting Seedr signs everyone out. After 5 failed attempts from one IP, logins are refused for a minute.
+
+All API endpoints and WebSocket connections are protected. The API still accepts Basic Auth, so existing scripts keep working unchanged. If only one of the two variables is set, authentication remains disabled.
+
+To keep the credentials out of `docker-compose.yml`, put them in an `.env` file next to it (see [.env.example](.env.example)) and reference them with `USERNAME: ${USERNAME}` and `PASSWORD: ${PASSWORD}`.
 
 ## Client Profiles
 
@@ -247,6 +251,9 @@ Color Style is separate from the theme: the theme picks the palette, Color Style
 | `GET` | `/api/control/status` | Get engine status |
 | `POST` | `/api/control/port-check` | Check port reachability |
 | `GET` | `/api/version` | Build version, commit and date |
+| `GET` | `/api/auth/session` | Whether auth is enabled and the request is signed in |
+| `POST` | `/api/auth/login` | Sign in with `username` and `password`, sets the session cookie |
+| `POST` | `/api/auth/logout` | Clear the session cookie |
 | `GET` | `/api/events` | Recent event log entries (`?limit=` to change the page size) |
 | `DELETE` | `/api/events` | Clear the event log |
 | `DELETE` | `/api/events/:id` | Dismiss a single entry |

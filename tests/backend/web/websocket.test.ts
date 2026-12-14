@@ -1,6 +1,7 @@
 import { EventEmitter } from 'node:events';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setupWebSocket } from '@src/web/websocket.js';
+import { SessionSigner } from '@src/web/session.js';
 
 class FakeSocket extends EventEmitter {
   handshake: any;
@@ -172,5 +173,47 @@ describe('setupWebSocket', () => {
     expect(next).toHaveBeenCalled();
     expect(next.mock.calls[0]?.[0]).toBeInstanceOf(Error);
     expect(next.mock.calls[0]?.[0]?.message).toBe('Unauthorized');
+  });
+
+  describe('session cookies', () => {
+    const authConfig = { enabled: true, username: 'admin', password: 'secret' };
+
+    function runMiddleware(sessions: SessionSigner, headers: Record<string, string>) {
+      const io = new FakeIO();
+      const seedManager = new EventEmitter() as any;
+      seedManager.getStatus = vi.fn(() => ({ running: true }));
+      setupWebSocket(io as any, seedManager, authConfig, sessions);
+      const next = vi.fn();
+      io.middlewares[0]!(new FakeSocket({ headers, auth: {} }), next);
+      return next;
+    }
+
+    it('accepts a valid session cookie from the same origin', () => {
+      const sessions = new SessionSigner();
+      const { token } = sessions.issue();
+      const next = runMiddleware(sessions, {
+        cookie: `seedr_session=${token}`,
+        host: 'seedr.lan:8080',
+        origin: 'http://seedr.lan:8080',
+      });
+      expect(next).toHaveBeenCalledWith();
+    });
+
+    it('rejects a valid session cookie sent from another origin', () => {
+      const sessions = new SessionSigner();
+      const { token } = sessions.issue();
+      const next = runMiddleware(sessions, {
+        cookie: `seedr_session=${token}`,
+        host: 'seedr.lan:8080',
+        origin: 'http://seedr.lan:9000',
+      });
+      expect(next.mock.calls[0]?.[0]?.message).toBe('Unauthorized');
+    });
+
+    it('rejects a session cookie signed by another server', () => {
+      const { token } = new SessionSigner().issue();
+      const next = runMiddleware(new SessionSigner(), { cookie: `seedr_session=${token}`, host: 'seedr.lan:8080' });
+      expect(next.mock.calls[0]?.[0]?.message).toBe('Unauthorized');
+    });
   });
 });

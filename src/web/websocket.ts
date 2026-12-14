@@ -1,6 +1,9 @@
 import type { Server } from 'socket.io';
 import type { SeedManager } from '../engine/seed-manager.js';
 import { tokenToBasicAuth, verifyBasicAuth, type AuthConfig } from './auth.js';
+import { hasValidSession } from './request-auth.js';
+import { isSameOrigin } from './request-origin.js';
+import type { SessionSigner } from './session.js';
 import { createLogger } from '../shared/logger.js';
 
 const logger = createLogger('websocket');
@@ -20,9 +23,13 @@ export const FORWARDED_EVENTS = [
 
 const UNLOGGED_EVENTS = new Set<string>(['config:updated']);
 
-function useSocketAuth(io: Server, authConfig: AuthConfig): void {
+function useSocketAuth(io: Server, authConfig: AuthConfig, sessions?: SessionSigner): void {
   io.use((socket, next) => {
-    if (verifyBasicAuth(socket.handshake.headers.authorization, authConfig)) {
+    const { headers } = socket.handshake;
+    if (verifyBasicAuth(headers.authorization, authConfig)) {
+      return next();
+    }
+    if (sessions && hasValidSession(headers, sessions) && isSameOrigin(headers)) {
       return next();
     }
     const token = socket.handshake.auth?.token;
@@ -33,9 +40,14 @@ function useSocketAuth(io: Server, authConfig: AuthConfig): void {
   });
 }
 
-export function setupWebSocket(io: Server, seedManager: SeedManager, authConfig?: AuthConfig): void {
+export function setupWebSocket(
+  io: Server,
+  seedManager: SeedManager,
+  authConfig?: AuthConfig,
+  sessions?: SessionSigner
+): void {
   if (authConfig?.enabled) {
-    useSocketAuth(io, authConfig);
+    useSocketAuth(io, authConfig, sessions);
   }
 
   const eventHandlers = new Map<string, (data: unknown) => void>();
