@@ -12,7 +12,7 @@ export function getAuthConfig(env: NodeJS.ProcessEnv = process.env): AuthConfig 
   return { enabled: username.length > 0 && password.length > 0, username, password };
 }
 
-function safeEqual(actual: string, expected: string): boolean {
+export function safeEqual(actual: string, expected: string): boolean {
   const actualBuf = Buffer.from(actual);
   const expectedBuf = Buffer.from(expected);
   return actualBuf.length === expectedBuf.length && timingSafeEqual(actualBuf, expectedBuf);

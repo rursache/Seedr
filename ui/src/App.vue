@@ -1,37 +1,18 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
-import { useSeedrStore } from '@/stores/seedr';
-import { useTheme } from '@/theme/useTheme';
-import AppHeader from '@/app/AppHeader.vue';
-import AppFooter from '@/app/AppFooter.vue';
-import DashboardView from '@/features/dashboard/DashboardView.vue';
-import DropZone from '@/features/torrents/DropZone.vue';
-import SettingsModal from '@/features/settings/SettingsModal.vue';
-import EventLogModal from '@/features/events/EventLogModal.vue';
+import { onMounted } from 'vue';
+import { useCachedTheme } from '@/theme/useTheme';
+import { useAuth } from '@/features/auth/useAuth';
+import AppShell from '@/app/AppShell.vue';
+import LoginView from '@/features/auth/LoginView.vue';
 
-const store = useSeedrStore();
+const auth = useAuth();
 
-useTheme();
-const showSettings = ref(false);
-const showEventLog = ref(false);
+useCachedTheme();
 
-onMounted(() => store.init());
+onMounted(() => auth.check());
 </script>
 
 <template>
-  <div class="min-h-screen bg-surface">
-    <AppHeader @open-settings="showSettings = true" @open-event-log="showEventLog = true" />
-
-    <main class="max-w-7xl mx-auto px-4 py-6">
-      <DashboardView />
-    </main>
-
-    <AppFooter />
-
-    <DropZone />
-
-    <SettingsModal :open="showSettings" @close="showSettings = false" />
-
-    <EventLogModal :open="showEventLog" @close="showEventLog = false" />
-  </div>
+  <LoginView v-if="auth.status.value === 'signed-out'" />
+  <AppShell v-else-if="auth.status.value !== 'checking'" />
 </template>

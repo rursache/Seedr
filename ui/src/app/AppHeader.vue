@@ -4,6 +4,7 @@ import ConnectionIndicator from './header/ConnectionIndicator.vue';
 import SeedingToggleButton from './header/SeedingToggleButton.vue';
 import EventLogButton from './header/EventLogButton.vue';
 import SettingsButton from './header/SettingsButton.vue';
+import SignOutButton from './header/SignOutButton.vue';
 
 defineEmits<{ openSettings: []; openEventLog: [] }>();
 </script>
@@ -28,6 +29,8 @@ defineEmits<{ openSettings: []; openEventLog: [] }>();
           <EventLogButton @open="$emit('openEventLog')" />
 
           <SettingsButton @open="$emit('openSettings')" />
+
+          <SignOutButton />
         </div>
       </div>
     </div>

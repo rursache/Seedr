@@ -8,7 +8,11 @@ import { registerTorrentRoutes } from './routes/torrent-routes.js';
 import { registerControlRoutes } from './routes/control-routes.js';
 import { registerEventRoutes } from './routes/event-routes.js';
 import { registerVersionRoutes } from './routes/version-routes.js';
-import { getAuthConfig, verifyBasicAuth } from './auth.js';
+import { getAuthConfig } from './auth.js';
+import { registerAuthHook } from './auth-hook.js';
+import { LoginLimiter } from './login-limiter.js';
+import { SessionSigner } from './session.js';
+import { registerAuthRoutes } from './routes/auth-routes.js';
 import { registerStaticUi } from './static-ui.js';
 import { setupWebSocket } from './websocket.js';
 import { createLogger } from '../shared/logger.js';
@@ -30,18 +34,16 @@ export async function startWebServer(seedManager: SeedManager, options: WebServe
   await server.register(fastifyCors, { origin: true });
   await server.register(fastifyMultipart, { limits: { fileSize: MAX_UPLOAD_BYTES } });
 
+  const sessions = new SessionSigner();
+
   if (authConfig.enabled) {
-    server.addHook('onRequest', async (request, reply) => {
-      if (!verifyBasicAuth(request.headers.authorization, authConfig)) {
-        reply.header('WWW-Authenticate', 'Basic realm="Seedr"');
-        return reply.status(401).send({ error: 'Unauthorized' });
-      }
-    });
-    logger.info('Basic authentication enabled');
+    registerAuthHook(server, authConfig, sessions);
+    logger.info('Authentication enabled');
   }
 
   await registerStaticUi(server, options.uiDir);
 
+  registerAuthRoutes(server, { authConfig, sessions, limiter: new LoginLimiter() });
   registerVersionRoutes(server);
   registerConfigRoutes(server, seedManager);
   registerTorrentRoutes(server, seedManager);
@@ -52,7 +54,7 @@ export async function startWebServer(seedManager: SeedManager, options: WebServe
     cors: { origin: '*' },
   });
 
-  setupWebSocket(io, seedManager, authConfig);
+  setupWebSocket(io, seedManager, authConfig, sessions);
 
   await server.listen({ port: PORT, host: HOST });
   logger.info({ host: HOST, port: PORT }, 'Web server listening');

@@ -109,6 +109,15 @@ These matter more than anything else in the codebase, because a tracker fingerpr
 - `events/event-log.ts` keeps history in `data/events.db` through the built-in `node:sqlite`, in WAL mode with `synchronous = NORMAL` since losing the tail of a log after a power cut is acceptable. Records are clamped on the way in (tracker failure reasons can be whole HTML pages), rows are capped at 5000 and 30 days, and clients receive one snapshot on connect instead of a replay, so reconnects never duplicate the backlog
 - The torrents watcher polls inside containers (`/.dockerenv` or the `container` env var) because bind mounts do not propagate inotify events
 
+## Authentication
+
+- Auth is on when both `USERNAME` and `PASSWORD` are set (`web/auth.ts`). Every `/api/` route then requires either Basic Auth or a session cookie; `web/auth-hook.ts` decides from the matched route (`request.routeOptions.url`), not the raw path, so encoded paths cannot slip past it. Routes flagged `config: { public: true }` (`/api/auth/session`, `/api/auth/login`, `/api/auth/logout`) and the static UI are public, since the login page has to load
+- Sessions are stateless: the cookie holds an expiry and its HMAC (`web/session.ts`) under a key drawn at startup, so a restart signs everyone out and nothing is written to disk. No cookie or session dependency is needed for that
+- CSRF: the cookie is `HttpOnly` and `SameSite=Strict`, and a cookie authenticated write (any method but GET, HEAD, OPTIONS), the login and the Socket.IO handshake are refused when an `Origin` header names another host than `Host` or `X-Forwarded-Host` (`web/request-origin.ts`). SameSite alone is not enough because another service on the same machine and a different port counts as the same site
+- A Basic Auth header always wins over the cookie, and a wrong one fails even with a valid cookie. The `WWW-Authenticate` challenge is omitted when `Sec-Fetch-Mode` shows a fetch from a page, otherwise the browser would pop its own dialog over the login page; scripts and direct navigation still get it
+- `web/login-limiter.ts` refuses logins for a minute after 5 failures from one `request.ip`. Behind a reverse proxy all clients share the proxy's IP, which is acceptable for a single user tool
+- The UI asks `/api/auth/session` before mounting `AppShell`, so the store and the socket are only created once signed in. Any 401 from the API, or a Socket.IO `Unauthorized`, goes through `services/session-expiry.ts` back to the login page. The login page reuses the last theme cached in `localStorage` because the config is unreadable before signing in
+
 ## Docker
 
 - `entrypoint.sh` creates a user from `PUID`/`PGID`, chowns `/data`, and runs the app with `su-exec "$PUID:$PGID"`. It passes both ids rather than a user name because `node:alpine` already ships a user at uid 1000 whose primary group is 1000, so resolving by name would silently ignore `PGID`
